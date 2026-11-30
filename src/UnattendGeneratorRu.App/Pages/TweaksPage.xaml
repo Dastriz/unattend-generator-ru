@@ -1,0 +1,243 @@
+<UserControl x:Class="UnattendGeneratorRu.App.Pages.TweaksPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:UnattendGeneratorRu.App.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+        <StackPanel>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Система и приватность" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,12"
+                               Text="Отключение лишних функций и телеметрии. Включайте только то, в чём уверены." />
+
+                    <UniformGrid Columns="2">
+                        <CheckBox Content="Отключить контроль учётных записей (UAC)" IsChecked="{Binding Settings.DisableUac}" />
+                        <CheckBox Content="Отключить SmartScreen" IsChecked="{Binding Settings.DisableSmartScreen}" />
+                        <CheckBox Content="Отключить восстановление системы" IsChecked="{Binding Settings.DisableSystemRestore}" />
+                        <CheckBox Content="Отключить быстрый запуск" IsChecked="{Binding Settings.DisableFastStartup}" />
+                        <CheckBox Content="Отключить UAC-виртуализацию (SAC)" IsChecked="{Binding Settings.DisableSac}" />
+                        <CheckBox Content="Не обновлять метку последнего доступа" IsChecked="{Binding Settings.DisableLastAccess}" />
+                        <CheckBox Content="Не перезагружаться автоматически" IsChecked="{Binding Settings.PreventAutomaticReboot}" />
+                        <CheckBox Content="Запретить шифрование устройства" IsChecked="{Binding Settings.PreventDeviceEncryption}" />
+                        <CheckBox Content="Отключить Windows Update" IsChecked="{Binding Settings.DisableWindowsUpdate}" />
+                        <CheckBox Content="Отключить изоляцию ядра" IsChecked="{Binding Settings.DisableCoreIsolation}" />
+                        <CheckBox Content="Не входить автоматически после перезагрузки" IsChecked="{Binding Settings.DisableAutomaticRestartSignOn}" />
+                        <CheckBox Content="Отключить Windows Platform Binary Table" IsChecked="{Binding Settings.DisableWpbt}" />
+                        <CheckBox Content="Запретить автоматическую установку устройств" IsChecked="{Binding Settings.PreventDeviceApps}" />
+                        <CheckBox Content="Отключить повышенную точность указателя" IsChecked="{Binding Settings.DisablePointerPrecision}" />
+                        <CheckBox Content="Отключить системные звуки" IsChecked="{Binding Settings.TurnOffSystemSounds}" />
+                        <CheckBox Content="Отключить предложения приложений" IsChecked="{Binding Settings.DisableAppSuggestions}" />
+                        <CheckBox Content="Отключить виджеты" IsChecked="{Binding Settings.DisableWidgets}" />
+                        <CheckBox Content="Удалить Windows.old" IsChecked="{Binding Settings.DeleteWindowsOld}" />
+                        <CheckBox Content="Сохранить чувствительные файлы" IsChecked="{Binding Settings.KeepSensitiveFiles}" />
+                        <CheckBox Content="Включить экранный диктор" IsChecked="{Binding Settings.UseNarrator}" />
+                        <CheckBox Content="Скрыть подсказки при наведении" IsChecked="{Binding Settings.HideInfoTip}" />
+                        <CheckBox Content="Удалить точки соединения (junctions)" IsChecked="{Binding Settings.DeleteJunctions}" />
+                        <CheckBox Content="Усилить права на системный диск" IsChecked="{Binding Settings.HardenSystemDriveAcl}" />
+                        <CheckBox Content="Включить длинные пути (>260 символов)" IsChecked="{Binding Settings.EnableLongPaths}" />
+                        <CheckBox Content="Разрешить выполнение PowerShell-скриптов" IsChecked="{Binding Settings.AllowPowerShellScripts}" />
+                        <CheckBox Content="Включить удалённый рабочий стол" IsChecked="{Binding Settings.EnableRemoteDesktop}" />
+                        <CheckBox Content="Пропустить проверку сети при настройке" IsChecked="{Binding Settings.BypassNetworkCheck}" />
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Проводник и панель задач" Style="{StaticResource SectionTitle}" />
+
+                    <UniformGrid Columns="2" Margin="0,0,0,12">
+                        <CheckBox Content="Классическое контекстное меню" IsChecked="{Binding Settings.ClassicContextMenu}" />
+                        <CheckBox Content="Панель задач слева" IsChecked="{Binding Settings.LeftTaskbar}" />
+                        <CheckBox Content="Скрыть кнопку «Представление задач»" IsChecked="{Binding Settings.HideTaskViewButton}" />
+                        <CheckBox Content="Показывать расширения файлов" IsChecked="{Binding Settings.ShowFileExtensions}" />
+                        <CheckBox Content="Показывать все значки в трее" IsChecked="{Binding Settings.ShowAllTrayIcons}" />
+                        <CheckBox Content="Скрыть предложения Edge" IsChecked="{Binding Settings.HideEdgeFre}" />
+                        <CheckBox Content="Отключить ускорение запуска Edge" IsChecked="{Binding Settings.DisableEdgeStartupBoost}" />
+                        <CheckBox Content="Разрешить удаление Edge" IsChecked="{Binding Settings.MakeEdgeUninstallable}" />
+                        <CheckBox Content="Удалить ярлык Edge с рабочего стола" IsChecked="{Binding Settings.DeleteEdgeDesktopIcon}" />
+                        <CheckBox Content="Открывать «Этот компьютер» вместо «Доступа»" IsChecked="{Binding Settings.LaunchToThisPC}" />
+                        <CheckBox Content="Отключить результаты Bing в поиске" IsChecked="{Binding Settings.DisableBingResults}" />
+                        <CheckBox Content="Скрывать окна PowerShell при запуске" IsChecked="{Binding Settings.HidePowerShellWindows}" />
+                        <CheckBox Content="Показывать «Завершить задачу» в меню" IsChecked="{Binding Settings.ShowEndTask}" />
+                    </UniformGrid>
+
+                    <controls:Field Label="Кнопка поиска на панели задач">
+                        <ComboBox Style="{StaticResource ShortBox}" SelectedValue="{Binding Settings.TaskbarSearch}" SelectedValuePath="Tag">
+                            <ComboBoxItem Content="Скрыть" Tag="Hide" />
+                            <ComboBoxItem Content="Значок" Tag="Icon" />
+                            <ComboBoxItem Content="Поле поиска" Tag="Box" />
+                            <ComboBoxItem Content="Подпись" Tag="Label" />
+                        </ComboBox>
+                    </controls:Field>
+                    <controls:Field Label="Скрытые файлы">
+                        <ComboBox Style="{StaticResource ShortBox}" SelectedValue="{Binding Settings.HideFiles}" SelectedValuePath="Tag">
+                            <ComboBoxItem Content="Показывать всё" Tag="None" />
+                            <ComboBoxItem Content="Скрывать системные" Tag="HiddenSystem" />
+                            <ComboBoxItem Content="Скрывать скрытые и системные" Tag="Hidden" />
+                        </ComboBox>
+                    </controls:Field>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Клавиши Caps Lock, Num Lock, Scroll Lock" Style="{StaticResource SectionTitle}" />
+
+                    <RadioButton GroupName="lockkeys" Content="Не менять" Margin="0,0,0,6"
+                                 IsChecked="{Binding Settings.LockKeysMode, Converter={StaticResource Eq}, ConverterParameter=skip, Mode=TwoWay}" />
+                    <RadioButton GroupName="lockkeys" Content="Задать состояние при входе"
+                                 IsChecked="{Binding Settings.LockKeysMode, Converter={StaticResource Eq}, ConverterParameter=configure, Mode=TwoWay}" />
+
+                    <StackPanel Margin="0,10,0,0" Visibility="{Binding Settings.LockKeysMode, Converter={StaticResource EqVis}, ConverterParameter=configure}">
+                        <controls:Field Label="Caps Lock">
+                            <StackPanel Orientation="Horizontal">
+                                <ComboBox Style="{StaticResource ShortBox}" Width="140" SelectedValue="{Binding Settings.CapsLockInitial}" SelectedValuePath="Tag" Margin="0,0,10,0">
+                                    <ComboBoxItem Content="Выключен" Tag="Off" />
+                                    <ComboBoxItem Content="Включён" Tag="On" />
+                                </ComboBox>
+                                <ComboBox Style="{StaticResource ShortBox}" Width="150" SelectedValue="{Binding Settings.CapsLockBehavior}" SelectedValuePath="Tag">
+                                    <ComboBoxItem Content="Переключать" Tag="Toggle" />
+                                    <ComboBoxItem Content="Игнорировать" Tag="Ignore" />
+                                </ComboBox>
+                            </StackPanel>
+                        </controls:Field>
+                        <controls:Field Label="Num Lock">
+                            <StackPanel Orientation="Horizontal">
+                                <ComboBox Style="{StaticResource ShortBox}" Width="140" SelectedValue="{Binding Settings.NumLockInitial}" SelectedValuePath="Tag" Margin="0,0,10,0">
+                                    <ComboBoxItem Content="Выключен" Tag="Off" />
+                                    <ComboBoxItem Content="Включён" Tag="On" />
+                                </ComboBox>
+                                <ComboBox Style="{StaticResource ShortBox}" Width="150" SelectedValue="{Binding Settings.NumLockBehavior}" SelectedValuePath="Tag">
+                                    <ComboBoxItem Content="Переключать" Tag="Toggle" />
+                                    <ComboBoxItem Content="Игнорировать" Tag="Ignore" />
+                                </ComboBox>
+                            </StackPanel>
+                        </controls:Field>
+                        <controls:Field Label="Scroll Lock">
+                            <StackPanel Orientation="Horizontal">
+                                <ComboBox Style="{StaticResource ShortBox}" Width="140" SelectedValue="{Binding Settings.ScrollLockInitial}" SelectedValuePath="Tag" Margin="0,0,10,0">
+                                    <ComboBoxItem Content="Выключен" Tag="Off" />
+                                    <ComboBoxItem Content="Включён" Tag="On" />
+                                </ComboBox>
+                                <ComboBox Style="{StaticResource ShortBox}" Width="150" SelectedValue="{Binding Settings.ScrollLockBehavior}" SelectedValuePath="Tag">
+                                    <ComboBoxItem Content="Переключать" Tag="Toggle" />
+                                    <ComboBoxItem Content="Игнорировать" Tag="Ignore" />
+                                </ComboBox>
+                            </StackPanel>
+                        </controls:Field>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Залипание клавиш" Style="{StaticResource SectionTitle}" />
+
+                    <RadioButton GroupName="sticky" Content="По умолчанию" Margin="0,0,0,6"
+                                 IsChecked="{Binding Settings.StickyKeysMode, Converter={StaticResource Eq}, ConverterParameter=default, Mode=TwoWay}" />
+                    <RadioButton GroupName="sticky" Content="Отключить" Margin="0,0,0,6"
+                                 IsChecked="{Binding Settings.StickyKeysMode, Converter={StaticResource Eq}, ConverterParameter=disabled, Mode=TwoWay}" />
+                    <RadioButton GroupName="sticky" Content="Настроить"
+                                 IsChecked="{Binding Settings.StickyKeysMode, Converter={StaticResource Eq}, ConverterParameter=custom, Mode=TwoWay}" />
+
+                    <ItemsControl ItemsSource="{Binding Settings.StickyKeys}" Margin="0,10,0,0"
+                                  Visibility="{Binding Settings.StickyKeysMode, Converter={StaticResource EqVis}, ConverterParameter=custom}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox Content="{Binding Name}" IsChecked="{Binding Enabled}" Margin="0,2,0,2" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Встроенные приложения (bloatware)" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10"
+                               Text="Отметьте приложения, которые нужно удалить после установки." />
+                    <TextBox x:Name="BloatwareSearch" Margin="0,0,0,10" TextChanged="BloatwareSearch_TextChanged"
+                             ToolTip="Поиск по названию" />
+                    <ScrollViewer MaxHeight="330" VerticalScrollBarVisibility="Auto">
+                        <ItemsControl x:Name="BloatwareList" ItemsSource="{Binding Settings.Bloatwares}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="2" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox Content="{Binding Name}" IsChecked="{Binding Selected}" Margin="0,2,10,2" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Компоненты Windows" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,12"
+                               Text="Дополнительные компоненты через unattend. Нужен XML-фрагмент компонента и этап применения." />
+
+                    <ItemsControl ItemsSource="{Binding Settings.Components}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="#F8FAFD" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
+                                        CornerRadius="8" Padding="12" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="220" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Grid.Column="0" Text="{Binding Id}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            <ComboBox Grid.Column="1" Margin="10,0" SelectedValue="{Binding Pass}" SelectedValuePath="Tag">
+                                                <ComboBoxItem Content="specialize" Tag="specialize" />
+                                                <ComboBoxItem Content="oobeSystem" Tag="oobeSystem" />
+                                                <ComboBoxItem Content="offlineServicing" Tag="offlineServicing" />
+                                                <ComboBoxItem Content="windowsPE" Tag="windowsPE" />
+                                                <ComboBoxItem Content="generalize" Tag="generalize" />
+                                                <ComboBoxItem Content="auditSystem" Tag="auditSystem" />
+                                                <ComboBoxItem Content="auditUser" Tag="auditUser" />
+                                            </ComboBox>
+                                            <Button Grid.Column="2" Content="Удалить" Style="{StaticResource SmallButton}" Click="RemoveComponent_Click" />
+                                        </Grid>
+                                        <TextBox Style="{StaticResource WideTextBox}" MinHeight="60" Text="{Binding Xml}" />
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="220" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="Компонент:" VerticalAlignment="Center" Margin="0,0,8,0" />
+                        <ComboBox Grid.Column="1" x:Name="ComponentCombo" DisplayMemberPath="Id" />
+                        <TextBlock Grid.Column="2" Text="Этап:" VerticalAlignment="Center" Margin="14,0,8,0" />
+                        <ComboBox Grid.Column="3" x:Name="ComponentPass" HorizontalAlignment="Left" Width="170" SelectedValuePath="Tag">
+                            <ComboBoxItem Content="specialize" Tag="specialize" IsSelected="True" />
+                            <ComboBoxItem Content="oobeSystem" Tag="oobeSystem" />
+                            <ComboBoxItem Content="offlineServicing" Tag="offlineServicing" />
+                            <ComboBoxItem Content="windowsPE" Tag="windowsPE" />
+                            <ComboBoxItem Content="generalize" Tag="generalize" />
+                            <ComboBoxItem Content="auditSystem" Tag="auditSystem" />
+                            <ComboBoxItem Content="auditUser" Tag="auditUser" />
+                        </ComboBox>
+                    </Grid>
+                    <Button Content="Добавить компонент" HorizontalAlignment="Left" Margin="0,10,0,0" Click="AddComponent_Click" />
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

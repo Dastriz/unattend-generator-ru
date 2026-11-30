@@ -1,0 +1,214 @@
+<UserControl x:Class="UnattendGeneratorRu.App.Pages.InstallPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:UnattendGeneratorRu.App.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+        <StackPanel>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Установка Windows" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,12"
+                               Text="Как программа установки должна выбрать редакцию, диск и разделы." />
+
+                    <RadioButton GroupName="pe" Content="Стандартная установка: редакцию и диск выбрать в мастере" Margin="0,0,0,6"
+                                 IsChecked="{Binding Settings.PESettingsMode, Converter={StaticResource Eq}, ConverterParameter=default, Mode=TwoWay}" />
+                    <RadioButton GroupName="pe" Content="Автоматическая: выбрать редакцию и разметить диск" Margin="0,0,0,6"
+                                 IsChecked="{Binding Settings.PESettingsMode, Converter={StaticResource Eq}, ConverterParameter=generate, Mode=TwoWay}" />
+                    <RadioButton GroupName="pe" Content="Свой скрипт для Windows PE"
+                                 IsChecked="{Binding Settings.PESettingsMode, Converter={StaticResource Eq}, ConverterParameter=script, Mode=TwoWay}" />
+
+                    <controls:Field Label="Скрипт Windows PE" Hint="Полный текст скрипта, который выполнится до установки."
+                                    Visibility="{Binding Settings.PESettingsMode, Converter={StaticResource EqVis}, ConverterParameter=script}">
+                        <TextBox Style="{StaticResource WideTextBox}" Text="{Binding Settings.PEScript}" />
+                    </controls:Field>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}"
+                    Visibility="{Binding Settings.PESettingsMode, Converter={StaticResource EqVis}, ConverterParameter=default}">
+                <StackPanel>
+                    <TextBlock Text="Редакция и ключ" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,12"
+                               Text="Ключ вводится только для редакции «Свой ключ». Для остальных используется стандартный ключ редакции." />
+
+                    <RadioButton GroupName="edition" Content="Выбрать в мастере установки" Margin="0,0,0,6"
+                                 IsChecked="{Binding Settings.EditionMode, Converter={StaticResource Eq}, ConverterParameter=interactive, Mode=TwoWay}" />
+                    <RadioButton GroupName="edition" Content="Взять из прошивки (OEM-лицензия ноутбука)" Margin="0,0,0,6"
+                                 IsChecked="{Binding Settings.EditionMode, Converter={StaticResource Eq}, ConverterParameter=firmware, Mode=TwoWay}" />
+                    <RadioButton GroupName="edition" Content="Установить выбранную редакцию" Margin="0,0,0,6"
+                                 IsChecked="{Binding Settings.EditionMode, Converter={StaticResource Eq}, ConverterParameter=unattended, Mode=TwoWay}" />
+                    <RadioButton GroupName="edition" Content="Установить редакцию по своему ключу"
+                                 IsChecked="{Binding Settings.EditionMode, Converter={StaticResource Eq}, ConverterParameter=custom, Mode=TwoWay}" />
+
+                    <controls:Field Label="Редакция"
+                                    Visibility="{Binding Settings.EditionMode, Converter={StaticResource EqVis}, ConverterParameter=unattended}">
+                        <ComboBox Style="{StaticResource WideBox}" ItemsSource="{Binding Catalog.Editions}"
+                                  DisplayMemberPath="Name" SelectedValuePath="Id"
+                                  SelectedValue="{Binding Settings.EditionId}" />
+                    </controls:Field>
+
+                    <controls:Field Label="Ключ продукта" Hint="Формат: XXXXX-XXXXX-XXXXX-XXXXX-XXXXX."
+                                    Visibility="{Binding Settings.EditionMode, Converter={StaticResource EqVis}, ConverterParameter=custom}">
+                        <TextBox Width="330" HorizontalAlignment="Left" Text="{Binding Settings.ProductKey, UpdateSourceTrigger=PropertyChanged}" />
+                    </controls:Field>
+
+                    <controls:Field Label="Ключ активации" Hint="Необязательно. Применяется после установки.">
+                        <TextBox Width="330" HorizontalAlignment="Left" Text="{Binding Settings.ActivationKey, UpdateSourceTrigger=PropertyChanged}" />
+                    </controls:Field>
+
+                    <CheckBox Content="Обходить проверку TPM, Secure Boot, RAM и процессора" Margin="0,8,0,4"
+                              IsChecked="{Binding Settings.BypassRequirementsCheck}" />
+                    <CheckBox Content="Использовать набор конфигурации (Configuration Set)"
+                              IsChecked="{Binding Settings.UseConfigurationSet}" />
+                </StackPanel>
+            </Border>
+
+            <StackPanel Visibility="{Binding Settings.PESettingsMode, Converter={StaticResource EqVis}, ConverterParameter=generate}">
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Диск для установки" Style="{StaticResource SectionTitle}" />
+                        <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,12"
+                                   Text="Какой физический диск использовать и как его проверить. Все данные на выбранном диске будут удалены." />
+
+                        <RadioButton GroupName="disk" Content="Найти подходящий автоматически" Margin="0,0,0,6"
+                                     IsChecked="{Binding Settings.TargetDiskMode, Converter={StaticResource Eq}, ConverterParameter=generated, Mode=TwoWay}" />
+                        <RadioButton GroupName="disk" Content="Использовать диск с номером" Margin="0,0,0,6"
+                                     IsChecked="{Binding Settings.TargetDiskMode, Converter={StaticResource Eq}, ConverterParameter=fixed, Mode=TwoWay}" />
+                        <RadioButton GroupName="disk" Content="Выбрать в мастере установки" Margin="0,0,0,6"
+                                     IsChecked="{Binding Settings.TargetDiskMode, Converter={StaticResource Eq}, ConverterParameter=interactive, Mode=TwoWay}" />
+                        <RadioButton GroupName="disk" Content="Найти скриптом"
+                                     IsChecked="{Binding Settings.TargetDiskMode, Converter={StaticResource Eq}, ConverterParameter=script, Mode=TwoWay}" />
+
+                        <StackPanel Margin="0,10,0,0" Visibility="{Binding Settings.TargetDiskMode, Converter={StaticResource EqVis}, ConverterParameter=generated}">
+                            <controls:Field Label="Минимальный размер, ГиБ">
+                                <TextBox Style="{StaticResource NumberBox}" Text="{Binding Settings.MinSizeGiB}" />
+                            </controls:Field>
+                            <controls:Field Label="Максимальный размер, ГиБ">
+                                <TextBox Style="{StaticResource NumberBox}" Text="{Binding Settings.MaxSizeGiB}" />
+                            </controls:Field>
+                            <controls:Field Label="Номер диска" Hint="0 — первый диск. Если дисков несколько, укажите нужный.">
+                                <TextBox Style="{StaticResource NumberBox}" Text="{Binding Settings.DiskIndex}" />
+                            </controls:Field>
+                            <CheckBox Content="Прервать установку, если на диске уже есть разделы" Margin="240,4,0,0"
+                                      IsChecked="{Binding Settings.AssertNoPartitions}" />
+                            <CheckBox Content="Проверять тип интерфейса (NVMe/SATA)" Margin="240,4,0,0"
+                                      IsChecked="{Binding Settings.AssertInterfaceType}" />
+                            <CheckBox Content="Проверять тип носителя (SSD/HDD)" Margin="240,4,0,0"
+                                      IsChecked="{Binding Settings.AssertMediaType}" />
+                        </StackPanel>
+
+                        <controls:Field Label="Скрипт поиска диска" Hint="Скрипт PowerShell, возвращающий номер диска."
+                                        Visibility="{Binding Settings.TargetDiskMode, Converter={StaticResource EqVis}, ConverterParameter=script}">
+                            <TextBox Style="{StaticResource WideTextBox}" Text="{Binding Settings.DiskScript}" />
+                        </controls:Field>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Разметка диска" Style="{StaticResource SectionTitle}" />
+
+                        <RadioButton GroupName="part" Content="Разметить автоматически" Margin="0,0,0,6"
+                                     IsChecked="{Binding Settings.PartitionMode, Converter={StaticResource Eq}, ConverterParameter=unattended, Mode=TwoWay}" />
+                        <RadioButton GroupName="part" Content="Разметить в мастере установки" Margin="0,0,0,6"
+                                     IsChecked="{Binding Settings.PartitionMode, Converter={StaticResource Eq}, ConverterParameter=interactive, Mode=TwoWay}" />
+                        <RadioButton GroupName="part" Content="Свой скрипт diskpart"
+                                     IsChecked="{Binding Settings.PartitionMode, Converter={StaticResource Eq}, ConverterParameter=custom, Mode=TwoWay}" />
+
+                        <StackPanel Margin="0,10,0,0" Visibility="{Binding Settings.PartitionMode, Converter={StaticResource EqVis}, ConverterParameter=unattended}">
+                            <controls:Field Label="Схема разделов">
+                                <ComboBox Style="{StaticResource ShortBox}" SelectedValue="{Binding Settings.PartitionLayout}" SelectedValuePath="Tag">
+                                    <ComboBoxItem Content="GPT (UEFI)" Tag="GPT" />
+                                    <ComboBoxItem Content="MBR (BIOS)" Tag="MBR" />
+                                    <ComboBoxItem Content="Автоматически" Tag="Automatic" />
+                                </ComboBox>
+                            </controls:Field>
+                            <controls:Field Label="Раздел восстановления">
+                                <ComboBox Style="{StaticResource ShortBox}" SelectedValue="{Binding Settings.RecoveryMode}" SelectedValuePath="Tag">
+                                    <ComboBoxItem Content="Создать" Tag="Partition" />
+                                    <ComboBoxItem Content="Не создавать" Tag="None" />
+                                </ComboBox>
+                            </controls:Field>
+                            <controls:Field Label="Размер системного раздела, МиБ" Hint="По умолчанию 300 МиБ.">
+                                <TextBox Style="{StaticResource NumberBox}" Text="{Binding Settings.SystemSize}" />
+                            </controls:Field>
+                            <controls:Field Label="Размер раздела восстановления, МиБ"
+                                            Visibility="{Binding Settings.RecoveryMode, Converter={StaticResource EqVis}, ConverterParameter=Partition}">
+                                <TextBox Style="{StaticResource NumberBox}" Text="{Binding Settings.RecoverySize}" />
+                            </controls:Field>
+                        </StackPanel>
+
+                        <controls:Field Label="Скрипт diskpart"
+                                        Visibility="{Binding Settings.PartitionMode, Converter={StaticResource EqVis}, ConverterParameter=custom}">
+                            <TextBox Style="{StaticResource WideTextBox}" Text="{Binding Settings.PartitionScript}" />
+                        </controls:Field>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Какой образ устанавливать" Style="{StaticResource SectionTitle}" />
+
+                        <RadioButton GroupName="installfrom" Content="Спросить в мастере установки" Margin="0,0,0,6"
+                                     IsChecked="{Binding Settings.InstallFromMode, Converter={StaticResource Eq}, ConverterParameter=interactive, Mode=TwoWay}" />
+                        <RadioButton GroupName="installfrom" Content="По редакции" Margin="0,0,0,6"
+                                     IsChecked="{Binding Settings.InstallFromMode, Converter={StaticResource Eq}, ConverterParameter=edition, Mode=TwoWay}" />
+                        <RadioButton GroupName="installfrom" Content="По номеру образа" Margin="0,0,0,6"
+                                     IsChecked="{Binding Settings.InstallFromMode, Converter={StaticResource Eq}, ConverterParameter=index, Mode=TwoWay}" />
+                        <RadioButton GroupName="installfrom" Content="По имени образа"
+                                     IsChecked="{Binding Settings.InstallFromMode, Converter={StaticResource Eq}, ConverterParameter=name, Mode=TwoWay}" />
+
+                        <controls:Field Label="Редакция"
+                                        Visibility="{Binding Settings.InstallFromMode, Converter={StaticResource EqVis}, ConverterParameter=edition}">
+                            <ComboBox Style="{StaticResource WideBox}" ItemsSource="{Binding Catalog.Editions}"
+                                      DisplayMemberPath="Name" SelectedValuePath="Id"
+                                      SelectedValue="{Binding Settings.InstallFromEditionId}" />
+                        </controls:Field>
+                        <controls:Field Label="Номер образа" Hint="Индекс в файле install.wim, начиная с 1."
+                                        Visibility="{Binding Settings.InstallFromMode, Converter={StaticResource EqVis}, ConverterParameter=index}">
+                            <TextBox Style="{StaticResource NumberBox}" Text="{Binding Settings.InstallFromIndex}" />
+                        </controls:Field>
+                        <controls:Field Label="Имя образа"
+                                        Visibility="{Binding Settings.InstallFromMode, Converter={StaticResource EqVis}, ConverterParameter=name}">
+                            <TextBox Width="400" HorizontalAlignment="Left" Text="{Binding Settings.InstallFromName, UpdateSourceTrigger=PropertyChanged}" />
+                        </controls:Field>
+                    </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <TextBlock Text="Файл подкачки и параметры PE" Style="{StaticResource SectionTitle}" />
+
+                        <RadioButton GroupName="paging" Content="Автоматически" Margin="0,0,0,6"
+                                     IsChecked="{Binding Settings.PagingMode, Converter={StaticResource Eq}, ConverterParameter=automatic, Mode=TwoWay}" />
+                        <RadioButton GroupName="paging" Content="Свой размер" Margin="0,0,0,6"
+                                     IsChecked="{Binding Settings.PagingMode, Converter={StaticResource Eq}, ConverterParameter=custom, Mode=TwoWay}" />
+                        <RadioButton GroupName="paging" Content="Без файла подкачки"
+                                     IsChecked="{Binding Settings.PagingMode, Converter={StaticResource Eq}, ConverterParameter=none, Mode=TwoWay}" />
+
+                        <StackPanel Visibility="{Binding Settings.PagingMode, Converter={StaticResource EqVis}, ConverterParameter=custom}">
+                            <controls:Field Label="Начальный размер, МиБ">
+                                <TextBox Style="{StaticResource NumberBox}" Text="{Binding Settings.PagingInitial}" />
+                            </controls:Field>
+                            <controls:Field Label="Максимальный размер, МиБ">
+                                <TextBox Style="{StaticResource NumberBox}" Text="{Binding Settings.PagingMax}" />
+                            </controls:Field>
+                        </StackPanel>
+
+                        <CheckBox Content="Отключить Microsoft Defender в установленной системе" Margin="0,10,0,4"
+                                  IsChecked="{Binding Settings.DisableDefender}" />
+                        <CheckBox Content="Отключить имена 8.3" IsChecked="{Binding Settings.Disable8Dot3Names}" />
+                        <CheckBox Content="Пауза перед форматированием диска" IsChecked="{Binding Settings.PauseBeforeFormatting}" />
+                        <CheckBox Content="Пауза перед перезагрузкой" IsChecked="{Binding Settings.PauseBeforeReboot}" />
+                        <CheckBox Content="Сжатие системы (Compact OS)" IsChecked="{Binding Settings.CompactOs}" />
+                        <CheckBox Content="Пропустить проверку целостности файлов" IsChecked="{Binding Settings.SkipIntegrityCheck}" />
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

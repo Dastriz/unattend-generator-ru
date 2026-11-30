@@ -1,0 +1,136 @@
+<UserControl x:Class="UnattendGeneratorRu.App.Pages.InterfacePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:UnattendGeneratorRu.App.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+        <StackPanel>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Эффекты и анимация" Style="{StaticResource SectionTitle}" />
+
+                    <RadioButton GroupName="effects" Content="Как в Windows по умолчанию" Margin="0,0,0,6"
+                                 IsChecked="{Binding Settings.EffectsMode, Converter={StaticResource Eq}, ConverterParameter=default, Mode=TwoWay}" />
+                    <RadioButton GroupName="effects" Content="Лучшая производительность" Margin="0,0,0,6"
+                                 IsChecked="{Binding Settings.EffectsMode, Converter={StaticResource Eq}, ConverterParameter=performance, Mode=TwoWay}" />
+                    <RadioButton GroupName="effects" Content="Лучший внешний вид" Margin="0,0,0,6"
+                                 IsChecked="{Binding Settings.EffectsMode, Converter={StaticResource Eq}, ConverterParameter=appearance, Mode=TwoWay}" />
+                    <RadioButton GroupName="effects" Content="Выбрать вручную"
+                                 IsChecked="{Binding Settings.EffectsMode, Converter={StaticResource Eq}, ConverterParameter=custom, Mode=TwoWay}" />
+
+                    <ItemsControl ItemsSource="{Binding Settings.Effects}" Margin="0,10,0,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="2" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox Content="{Binding Title}" IsChecked="{Binding Enabled}" Margin="0,2,10,2" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Значки на рабочем столе" Style="{StaticResource SectionTitle}" />
+
+                    <RadioButton GroupName="icons" Content="Как в Windows по умолчанию" Margin="0,0,0,6"
+                                 IsChecked="{Binding Settings.DesktopIconsMode, Converter={StaticResource Eq}, ConverterParameter=default, Mode=TwoWay}" />
+                    <RadioButton GroupName="icons" Content="Выбрать вручную"
+                                 IsChecked="{Binding Settings.DesktopIconsMode, Converter={StaticResource Eq}, ConverterParameter=custom, Mode=TwoWay}" />
+
+                    <ItemsControl ItemsSource="{Binding Settings.DesktopIcons}" Margin="0,10,0,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="3" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox Content="{Binding Name}" IsChecked="{Binding Enabled}" Margin="0,2,10,2" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Папки в меню «Пуск»" Style="{StaticResource SectionTitle}" />
+
+                    <RadioButton GroupName="folders" Content="Как в Windows по умолчанию" Margin="0,0,0,6"
+                                 IsChecked="{Binding Settings.StartFoldersMode, Converter={StaticResource Eq}, ConverterParameter=default, Mode=TwoWay}" />
+                    <RadioButton GroupName="folders" Content="Выбрать вручную"
+                                 IsChecked="{Binding Settings.StartFoldersMode, Converter={StaticResource Eq}, ConverterParameter=custom, Mode=TwoWay}" />
+
+                    <ItemsControl ItemsSource="{Binding Settings.StartFolders}" Margin="0,10,0,0">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="3" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <CheckBox Content="{Binding Name}" IsChecked="{Binding Enabled}" Margin="0,2,10,2" />
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Закреплённые приложения в «Пуске»" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10"
+                               Text="JSON-файл раскладки Start. Пустой список убирает все закреплённые плитки." />
+
+                    <RadioButton GroupName="pins" Content="Как в Windows по умолчанию" Margin="0,0,0,6"
+                                 IsChecked="{Binding Settings.StartPinsMode, Converter={StaticResource Eq}, ConverterParameter=default, Mode=TwoWay}" />
+                    <RadioButton GroupName="pins" Content="Пустой «Пуск»" Margin="0,0,0,6"
+                                 IsChecked="{Binding Settings.StartPinsMode, Converter={StaticResource Eq}, ConverterParameter=empty, Mode=TwoWay}" />
+                    <RadioButton GroupName="pins" Content="Свой JSON"
+                                 IsChecked="{Binding Settings.StartPinsMode, Converter={StaticResource Eq}, ConverterParameter=custom, Mode=TwoWay}" />
+
+                    <controls:Field Label="JSON раскладки"
+                                    Visibility="{Binding Settings.StartPinsMode, Converter={StaticResource EqVis}, ConverterParameter=custom}">
+                        <TextBox Style="{StaticResource WideTextBox}" Text="{Binding Settings.StartPinsJson}" />
+                    </controls:Field>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Плитки и значки панели задач" Style="{StaticResource SectionTitle}" />
+
+                    <TextBlock Text="Плитки меню «Пуск»" Margin="0,4,0,6" FontWeight="SemiBold" />
+                    <RadioButton GroupName="tiles" Content="По умолчанию" Margin="0,0,0,6"
+                                 IsChecked="{Binding Settings.StartTilesMode, Converter={StaticResource Eq}, ConverterParameter=default, Mode=TwoWay}" />
+                    <RadioButton GroupName="tiles" Content="Пусто" Margin="0,0,0,6"
+                                 IsChecked="{Binding Settings.StartTilesMode, Converter={StaticResource Eq}, ConverterParameter=empty, Mode=TwoWay}" />
+                    <RadioButton GroupName="tiles" Content="Свой XML"
+                                 IsChecked="{Binding Settings.StartTilesMode, Converter={StaticResource Eq}, ConverterParameter=custom, Mode=TwoWay}" />
+                    <controls:Field Label="XML плиток"
+                                    Visibility="{Binding Settings.StartTilesMode, Converter={StaticResource EqVis}, ConverterParameter=custom}">
+                        <TextBox Style="{StaticResource WideTextBox}" Text="{Binding Settings.StartTilesXml}" />
+                    </controls:Field>
+
+                    <TextBlock Text="Значки на панели задач" Margin="0,12,0,6" FontWeight="SemiBold" />
+                    <RadioButton GroupName="taskicons" Content="По умолчанию" Margin="0,0,0,6"
+                                 IsChecked="{Binding Settings.TaskbarIconsMode, Converter={StaticResource Eq}, ConverterParameter=default, Mode=TwoWay}" />
+                    <RadioButton GroupName="taskicons" Content="Пусто" Margin="0,0,0,6"
+                                 IsChecked="{Binding Settings.TaskbarIconsMode, Converter={StaticResource Eq}, ConverterParameter=empty, Mode=TwoWay}" />
+                    <RadioButton GroupName="taskicons" Content="Свой XML"
+                                 IsChecked="{Binding Settings.TaskbarIconsMode, Converter={StaticResource Eq}, ConverterParameter=custom, Mode=TwoWay}" />
+                    <controls:Field Label="XML панели задач"
+                                    Visibility="{Binding Settings.TaskbarIconsMode, Converter={StaticResource EqVis}, ConverterParameter=custom}">
+                        <TextBox Style="{StaticResource WideTextBox}" Text="{Binding Settings.TaskbarIconsXml}" />
+                    </controls:Field>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

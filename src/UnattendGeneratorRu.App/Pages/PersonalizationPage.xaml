@@ -1,0 +1,90 @@
+<UserControl x:Class="UnattendGeneratorRu.App.Pages.PersonalizationPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:UnattendGeneratorRu.App.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+        <StackPanel>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Обои рабочего стола" Style="{StaticResource SectionTitle}" />
+
+                    <RadioButton GroupName="wallpaper" Content="Оставить стандартные" Margin="0,0,0,6"
+                                 IsChecked="{Binding Settings.WallpaperMode, Converter={StaticResource Eq}, ConverterParameter=default, Mode=TwoWay}" />
+                    <RadioButton GroupName="wallpaper" Content="Сплошной цвет" Margin="0,0,0,6"
+                                 IsChecked="{Binding Settings.WallpaperMode, Converter={StaticResource Eq}, ConverterParameter=solid, Mode=TwoWay}" />
+                    <RadioButton GroupName="wallpaper" Content="Задать скриптом"
+                                 IsChecked="{Binding Settings.WallpaperMode, Converter={StaticResource Eq}, ConverterParameter=script, Mode=TwoWay}" />
+
+                    <controls:Field Label="Цвет фона" Hint="Например, #0078D4 или #101820."
+                                    Visibility="{Binding Settings.WallpaperMode, Converter={StaticResource EqVis}, ConverterParameter=solid}">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBox Width="140" Text="{Binding Settings.WallpaperColor, UpdateSourceTrigger=PropertyChanged}" />
+                            <Border Width="34" Height="32" CornerRadius="6" Margin="10,0,0,0" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
+                                    Background="{Binding Settings.WallpaperColor}" />
+                        </StackPanel>
+                    </controls:Field>
+
+                    <controls:Field Label="Скрипт обоев" Hint="PowerShell-скрипт, который задаёт обои."
+                                    Visibility="{Binding Settings.WallpaperMode, Converter={StaticResource EqVis}, ConverterParameter=script}">
+                        <TextBox Style="{StaticResource WideTextBox}" Text="{Binding Settings.WallpaperScript}" />
+                    </controls:Field>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Экран блокировки" Style="{StaticResource SectionTitle}" />
+
+                    <RadioButton GroupName="lockscreen" Content="Оставить стандартный" Margin="0,0,0,6"
+                                 IsChecked="{Binding Settings.LockScreenMode, Converter={StaticResource Eq}, ConverterParameter=default, Mode=TwoWay}" />
+                    <RadioButton GroupName="lockscreen" Content="Задать скриптом"
+                                 IsChecked="{Binding Settings.LockScreenMode, Converter={StaticResource Eq}, ConverterParameter=script, Mode=TwoWay}" />
+
+                    <controls:Field Label="Скрипт экрана блокировки"
+                                    Visibility="{Binding Settings.LockScreenMode, Converter={StaticResource EqVis}, ConverterParameter=script}">
+                        <TextBox Style="{StaticResource WideTextBox}" Text="{Binding Settings.LockScreenScript}" />
+                    </controls:Field>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Цвета и темы" Style="{StaticResource SectionTitle}" />
+
+                    <RadioButton GroupName="colors" Content="Как в Windows по умолчанию" Margin="0,0,0,6"
+                                 IsChecked="{Binding Settings.ColorMode, Converter={StaticResource Eq}, ConverterParameter=default, Mode=TwoWay}" />
+                    <RadioButton GroupName="colors" Content="Настроить вручную"
+                                 IsChecked="{Binding Settings.ColorMode, Converter={StaticResource Eq}, ConverterParameter=custom, Mode=TwoWay}" />
+
+                    <StackPanel Margin="0,10,0,0" Visibility="{Binding Settings.ColorMode, Converter={StaticResource EqVis}, ConverterParameter=custom}">
+                        <controls:Field Label="Тема Windows">
+                            <ComboBox Style="{StaticResource ShortBox}" SelectedValue="{Binding Settings.SystemTheme}" SelectedValuePath="Tag">
+                                <ComboBoxItem Content="Тёмная" Tag="Dark" />
+                                <ComboBoxItem Content="Светлая" Tag="Light" />
+                            </ComboBox>
+                        </controls:Field>
+                        <controls:Field Label="Тема приложений">
+                            <ComboBox Style="{StaticResource ShortBox}" SelectedValue="{Binding Settings.AppsTheme}" SelectedValuePath="Tag">
+                                <ComboBoxItem Content="Тёмная" Tag="Dark" />
+                                <ComboBoxItem Content="Светлая" Tag="Light" />
+                            </ComboBox>
+                        </controls:Field>
+                        <controls:Field Label="Акцентный цвет" Hint="Например, #2563EB.">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBox Width="140" Text="{Binding Settings.AccentColor, UpdateSourceTrigger=PropertyChanged}" />
+                                <Border Width="34" Height="32" CornerRadius="6" Margin="10,0,0,0" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
+                                        Background="{Binding Settings.AccentColor}" />
+                            </StackPanel>
+                        </controls:Field>
+
+                        <CheckBox Content="Включить прозрачность" Margin="240,4,0,4" IsChecked="{Binding Settings.EnableTransparency}" />
+                        <CheckBox Content="Акцентный цвет в меню «Пуск»" Margin="240,4,0,4" IsChecked="{Binding Settings.AccentColorOnStart}" />
+                        <CheckBox Content="Акцентный цвет на границах окон" Margin="240,4,0,4" IsChecked="{Binding Settings.AccentColorOnBorders}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

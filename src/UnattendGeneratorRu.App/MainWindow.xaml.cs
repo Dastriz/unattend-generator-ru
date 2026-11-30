@@ -1,0 +1,198 @@
+using System.IO;
+using System.Text;
+using System.Windows;
+using System.Windows.Controls;
+using Microsoft.Win32;
+using Schneegans.Unattend;
+using UnattendGeneratorRu.App.Pages;
+using UnattendGeneratorRu.Core;
+
+namespace UnattendGeneratorRu.App;
+
+public partial class MainWindow : Window
+{
+    private readonly MainViewModel _viewModel = new();
+    private readonly UserControl[] _pages;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        DataContext = _viewModel;
+
+        PresetCombo.ItemsSource = Presets.All;
+        PresetCombo.SelectedIndex = 0;
+
+        _pages =
+        [
+            new LanguagePage(),
+            new AccountsPage(),
+            new SystemPage(),
+            new WifiPage(),
+            new InstallPage(),
+            new TweaksPage(),
+            new InterfacePage(),
+            new PersonalizationPage(),
+            new ScriptsPage(),
+            new AboutPage()
+        ];
+        PageHost.Content = _pages[0];
+    }
+
+    private void Nav_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (PageHost is null || _pages is null || Nav.SelectedIndex < 0 || Nav.SelectedIndex >= _pages.Length)
+        {
+            return;
+        }
+        PageHost.Content = _pages[Nav.SelectedIndex];
+    }
+
+    private void PresetApply_Click(object sender, RoutedEventArgs e)
+    {
+        if (PresetCombo.SelectedValue is not string id)
+        {
+            return;
+        }
+
+        string name = Presets.All.First(x => x.Id == id).Name;
+        if (MessageBox.Show(
+                $"Заменить все текущие настройки пресетом «{name}»?",
+                "Применить пресет",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question) != MessageBoxResult.Yes)
+        {
+            return;
+        }
+
+        _viewModel.Replace(Presets.Create(id));
+        _viewModel.Status = $"Применён пресет «{name}»";
+    }
+
+    private void Import_Click(object sender, RoutedEventArgs e)
+    {
+        OpenFileDialog dialog = new()
+        {
+            Title = "Импорт autounattend.xml",
+            Filter = "Файлы XML (*.xml)|*.xml|Все файлы (*.*)|*.*"
+        };
+        if (dialog.ShowDialog(this) != true)
+        {
+            return;
+        }
+
+        try
+        {
+            ImportResult result = _viewModel.Xml.Import(File.ReadAllText(dialog.FileName));
+            _viewModel.Replace(result.Settings);
+
+            if (result.Exact)
+            {
+                _viewModel.Status = $"Импортировано: {Path.GetFileName(dialog.FileName)}";
+                MessageBox.Show(this, "Все настройки восстановлены из файла.", "Импорт", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+            else
+            {
+                _viewModel.Status = $"Импортированы базовые параметры: {Path.GetFileName(dialog.FileName)}";
+                MessageBox.Show(
+                    this,
+                    string.Join("\n\n", result.Warnings),
+                    "Импорт",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+            }
+        }
+        catch (Exception exception)
+        {
+            MessageBox.Show(this, exception.Message, "Не удалось импортировать", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private void Export_Click(object sender, RoutedEventArgs e)
+    {
+        SaveFileDialog dialog = new()
+        {
+            Title = "Сохранить autounattend.xml",
+            FileName = "autounattend.xml",
+            DefaultExt = ".xml",
+            Filter = "Файлы XML (*.xml)|*.xml"
+        };
+        if (dialog.ShowDialog(this) != true)
+        {
+            return;
+        }
+
+        try
+        {
+            System.Windows.Input.Keyboard.ClearFocus();
+            string xml = _viewModel.Xml.Generate(_viewModel.Settings);
+            File.WriteAllText(dialog.FileName, xml, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+            _viewModel.Status = $"Сохранено: {Path.GetFileName(dialog.FileName)}";
+            MessageBox.Show(
+                this,
+                $"Файл сохранён:\n{dialog.FileName}\n\nСкопируйте его в корень установочной флешки.",
+                "Готово",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+        }
+        catch (ConfigurationException exception)
+        {
+            MessageBox.Show(this, exception.Message, "Проверьте настройки", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        catch (Exception exception)
+        {
+            MessageBox.Show(this, exception.Message, "Не удалось сохранить", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+    }
+
+    private async void Updates_Click(object sender, RoutedEventArgs e)
+    {
+        _viewModel.IsBusy = true;
+        _viewModel.Status = "Проверка обновлений…";
+        try
+        {
+            Task<UpdateCheckResult> releaseTask = _viewModel.Updates.CheckAsync();
+            Task<UpstreamCheckResult> upstreamTask = _viewModel.Updates.CheckUpstreamAsync();
+            await Task.WhenAll(releaseTask, upstreamTask);
+
+            UpdateCheckResult release = await releaseTask;
+            UpstreamCheckResult upstream = await upstreamTask;
+
+            string text = $"{release.Message}\n\nБиблиотека Schneegans: {upstream.Message}";
+            if (release.Status != UpdateStatus.Available || release.Update is not { } update)
+            {
+                MessageBox.Show(this, text, "Обновления", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            if (MessageBox.Show(
+                    this,
+                    text + "\n\nСкачать и установить обновление сейчас?",
+                    "Доступно обновление",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question) != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            Progress<double> progress = new(value => _viewModel.Status = $"Загрузка обновления… {value:P0}");
+            await _viewModel.Updates.DownloadAsync(update, progress);
+
+            MessageBox.Show(
+                this,
+                "Обновление загружено. Приложение закроется и запустится заново с новой версией.",
+                "Обновление",
+                MessageBoxButton.OK,
+                MessageBoxImage.Information);
+            Application.Current.Shutdown();
+        }
+        catch (Exception exception)
+        {
+            MessageBox.Show(this, exception.Message, "Не удалось обновить", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            _viewModel.IsBusy = false;
+            _viewModel.Status = "Готово";
+        }
+    }
+}

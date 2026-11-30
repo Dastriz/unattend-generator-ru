@@ -1,0 +1,71 @@
+<UserControl x:Class="UnattendGeneratorRu.App.Pages.WifiPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:UnattendGeneratorRu.App.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+        <StackPanel>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Wi-Fi при установке" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,12"
+                               Text="Подключение к сети нужно, если Windows требует интернет на этапе начальной настройки. Для локальной учётной записи можно пропустить." />
+
+                    <RadioButton GroupName="wifi" Content="Пропустить" Margin="0,0,0,6"
+                                 IsChecked="{Binding Settings.WifiMode, Converter={StaticResource Eq}, ConverterParameter=skip, Mode=TwoWay}" />
+                    <RadioButton GroupName="wifi" Content="Спросить во время установки" Margin="0,0,0,6"
+                                 IsChecked="{Binding Settings.WifiMode, Converter={StaticResource Eq}, ConverterParameter=interactive, Mode=TwoWay}" />
+                    <RadioButton GroupName="wifi" Content="Подключить к сети автоматически" Margin="0,0,0,6"
+                                 IsChecked="{Binding Settings.WifiMode, Converter={StaticResource Eq}, ConverterParameter=parameterized, Mode=TwoWay}" />
+                    <RadioButton GroupName="wifi" Content="Задать профиль XML вручную"
+                                 IsChecked="{Binding Settings.WifiMode, Converter={StaticResource Eq}, ConverterParameter=xml, Mode=TwoWay}" />
+
+                    <StackPanel Margin="0,10,0,0" Visibility="{Binding Settings.WifiMode, Converter={StaticResource EqVis}, ConverterParameter=parameterized}">
+                        <controls:Field Label="Имя сети (SSID)">
+                            <TextBox Width="300" HorizontalAlignment="Left" Text="{Binding Settings.WifiName, UpdateSourceTrigger=PropertyChanged}" />
+                        </controls:Field>
+                        <controls:Field Label="Пароль">
+                            <PasswordBox Width="300" HorizontalAlignment="Left"
+                                         controls:PasswordBoxAssist.BoundPassword="{Binding Settings.WifiPassword, Mode=TwoWay}" />
+                        </controls:Field>
+                        <controls:Field Label="Тип защиты">
+                            <ComboBox Style="{StaticResource ShortBox}" SelectedValue="{Binding Settings.WifiAuthentication}" SelectedValuePath="Tag">
+                                <ComboBoxItem Content="WPA2 (PSK)" Tag="WPA2PSK" />
+                                <ComboBoxItem Content="WPA3 (SAE)" Tag="WPA3SAE" />
+                                <ComboBoxItem Content="Открытая сеть" Tag="Open" />
+                            </ComboBox>
+                        </controls:Field>
+                        <CheckBox Content="Подключаться автоматически" IsChecked="{Binding Settings.WifiConnectAutomatically}" Margin="240,4,0,0" />
+                        <CheckBox Content="Скрытая сеть (не транслирует SSID)" IsChecked="{Binding Settings.WifiNonBroadcast}" Margin="240,4,0,0" />
+                    </StackPanel>
+
+                    <controls:Field Label="Профиль WLAN XML"
+                                    Hint="Вставьте содержимое профиля, созданного командой netsh wlan export profile."
+                                    Visibility="{Binding Settings.WifiMode, Converter={StaticResource EqVis}, ConverterParameter=xml}">
+                        <TextBox Style="{StaticResource WideTextBox}" Text="{Binding Settings.WifiXml}" />
+                    </controls:Field>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="AppLocker" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,12"
+                               Text="Ограничение запуска программ политикой AppLocker. Обычно не требуется." />
+
+                    <RadioButton GroupName="applocker" Content="Не настраивать" Margin="0,0,0,6"
+                                 IsChecked="{Binding Settings.AppLockerMode, Converter={StaticResource Eq}, ConverterParameter=skip, Mode=TwoWay}" />
+                    <RadioButton GroupName="applocker" Content="Применить политику XML"
+                                 IsChecked="{Binding Settings.AppLockerMode, Converter={StaticResource Eq}, ConverterParameter=configure, Mode=TwoWay}" />
+
+                    <controls:Field Label="Политика AppLocker"
+                                    Hint="XML в формате AppLocker. Проверяется при сохранении файла."
+                                    Visibility="{Binding Settings.AppLockerMode, Converter={StaticResource EqVis}, ConverterParameter=configure}">
+                        <TextBox Style="{StaticResource WideTextBox}" Text="{Binding Settings.AppLockerXml}" />
+                    </controls:Field>
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,74 @@
+<UserControl x:Class="UnattendGeneratorRu.App.Pages.LanguagePage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:controls="clr-namespace:UnattendGeneratorRu.App.Controls">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,6,0">
+        <StackPanel>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Язык установки" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,14"
+                               Text="Язык, система и раскладка клавиатуры. Для русской Windows оставьте «Русский» и раскладку «Русская»." />
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                        <RadioButton GroupName="lang" Content="Спросить в мастере установки" Margin="0,0,24,0"
+                                     IsChecked="{Binding Settings.LanguageMode, Converter={StaticResource Eq}, ConverterParameter=interactive, Mode=TwoWay}" />
+                        <RadioButton GroupName="lang" Content="Задать автоматически"
+                                     IsChecked="{Binding Settings.LanguageMode, Converter={StaticResource Eq}, ConverterParameter=unattended, Mode=TwoWay}" />
+                    </StackPanel>
+
+                    <StackPanel Visibility="{Binding Settings.LanguageMode, Converter={StaticResource EqVis}, ConverterParameter=unattended}">
+                        <controls:Field Label="Язык установки">
+                            <ComboBox Style="{StaticResource WideBox}" ItemsSource="{Binding Catalog.ImageLanguages}"
+                                      DisplayMemberPath="Name" SelectedValuePath="Id"
+                                      SelectedValue="{Binding Settings.ImageLanguageId}" />
+                        </controls:Field>
+
+                        <controls:Field Label="Язык системы и интерфейса"
+                                        Hint="Влияет на язык меню, сообщений и новых учётных записей.">
+                            <ComboBox Style="{StaticResource WideBox}" ItemsSource="{Binding Catalog.UserLocales}"
+                                      DisplayMemberPath="Name" SelectedValuePath="Id"
+                                      SelectedValue="{Binding Settings.UserLocaleId}" />
+                        </controls:Field>
+
+                        <controls:Field Label="Раскладка клавиатуры">
+                            <ComboBox Style="{StaticResource WideBox}" ItemsSource="{Binding Catalog.Keyboards}"
+                                      DisplayMemberPath="Name" SelectedValuePath="Id"
+                                      SelectedValue="{Binding Settings.Keyboard1Id}" />
+                        </controls:Field>
+
+                        <controls:Field Label="Вторая раскладка"
+                                        Hint="Например, английская — переключение по Alt+Shift.">
+                            <ComboBox Style="{StaticResource WideBox}" ItemsSource="{Binding KeyboardChoices}"
+                                      DisplayMemberPath="Name" SelectedValuePath="Id"
+                                      SelectedValue="{Binding Settings.Keyboard2Id}" />
+                        </controls:Field>
+
+                        <controls:Field Label="Третья раскладка">
+                            <ComboBox Style="{StaticResource WideBox}" ItemsSource="{Binding KeyboardChoices}"
+                                      DisplayMemberPath="Name" SelectedValuePath="Id"
+                                      SelectedValue="{Binding Settings.Keyboard3Id}" />
+                        </controls:Field>
+
+                        <controls:Field Label="Географический регион"
+                                        Hint="Используется для региональных форматов и магазина.">
+                            <ComboBox Style="{StaticResource WideBox}" ItemsSource="{Binding Catalog.GeoLocations}"
+                                      DisplayMemberPath="Name" SelectedValuePath="Id"
+                                      SelectedValue="{Binding Settings.GeoId}" />
+                        </controls:Field>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Совет" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource Hint}"
+                               Text="Если не уверены — выберите «Спросить в мастере установки»: тогда Windows задаст вопросы как обычно, а остальные разделы продолжат работать." />
+                </StackPanel>
+            </Border>
+
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
