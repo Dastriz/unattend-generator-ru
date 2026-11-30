@@ -25,6 +25,40 @@
                 </StackPanel>
             </Border>
 
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Text="Параметры установки" Style="{StaticResource SectionTitle}" />
+
+                    <controls:Field Label="Архитектура процессора"
+                                    Hint="Должна совпадать с образом в install.wim (обычно amd64). Можно выбрать несколько.">
+                        <ItemsControl ItemsSource="{Binding Settings.Architectures}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Orientation="Horizontal" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <CheckBox Content="{Binding Name}" IsChecked="{Binding Enabled}" Margin="0,2,16,2" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </controls:Field>
+
+                    <controls:Field Label="Экспресс-настройки OOBE"
+                                    Hint="Предложения приватности и рекламные экраны при первом запуске.">
+                        <ComboBox Style="{StaticResource WideBox}" SelectedValue="{Binding Settings.ExpressSettings}" SelectedValuePath="Tag">
+                            <ComboBoxItem Content="Спрашивать при установке" Tag="interactive" />
+                            <ComboBoxItem Content="Включить всё" Tag="enableAll" />
+                            <ComboBoxItem Content="Отключить всё" Tag="disableAll" />
+                        </ComboBox>
+                    </controls:Field>
+                    <controls:Field Label="Ключ активации" Hint="Необязательно. Применяется после установки.">
+                        <TextBox Width="330" HorizontalAlignment="Left" Text="{Binding Settings.ActivationKey, UpdateSourceTrigger=PropertyChanged}" />
+                    </controls:Field>
+                </StackPanel>
+            </Border>
+
             <Border Style="{StaticResource Card}"
                     Visibility="{Binding Settings.PESettingsMode, Converter={StaticResource EqVis}, ConverterParameter=default}">
                 <StackPanel>
@@ -53,10 +87,6 @@
                         <TextBox Width="330" HorizontalAlignment="Left" Text="{Binding Settings.ProductKey, UpdateSourceTrigger=PropertyChanged}" />
                     </controls:Field>
 
-                    <controls:Field Label="Ключ активации" Hint="Необязательно. Применяется после установки.">
-                        <TextBox Width="330" HorizontalAlignment="Left" Text="{Binding Settings.ActivationKey, UpdateSourceTrigger=PropertyChanged}" />
-                    </controls:Field>
-
                     <CheckBox Content="Обходить проверку TPM, Secure Boot, RAM и процессора" Margin="0,8,0,4"
                               IsChecked="{Binding Settings.BypassRequirementsCheck}" />
                     <CheckBox Content="Использовать набор конфигурации (Configuration Set)"
@@ -82,13 +112,20 @@
                                      IsChecked="{Binding Settings.TargetDiskMode, Converter={StaticResource Eq}, ConverterParameter=script, Mode=TwoWay}" />
 
                         <StackPanel Margin="0,10,0,0" Visibility="{Binding Settings.TargetDiskMode, Converter={StaticResource EqVis}, ConverterParameter=generated}">
-                            <controls:Field Label="Минимальный размер, ГиБ">
+                            <CheckBox Content="Проверять размер диска" Margin="240,2,0,2"
+                                      IsChecked="{Binding Settings.CheckDiskSize}" />
+                            <controls:Field Label="Минимальный размер, ГиБ"
+                                            IsEnabled="{Binding Settings.CheckDiskSize}">
                                 <TextBox Style="{StaticResource NumberBox}" Text="{Binding Settings.MinSizeGiB}" />
                             </controls:Field>
-                            <controls:Field Label="Максимальный размер, ГиБ">
+                            <controls:Field Label="Максимальный размер, ГиБ"
+                                            IsEnabled="{Binding Settings.CheckDiskSize}">
                                 <TextBox Style="{StaticResource NumberBox}" Text="{Binding Settings.MaxSizeGiB}" />
                             </controls:Field>
-                            <controls:Field Label="Номер диска" Hint="0 — первый диск. Если дисков несколько, укажите нужный.">
+                            <CheckBox Content="Проверять номер диска" Margin="240,8,0,2"
+                                      IsChecked="{Binding Settings.CheckDiskIndex}" />
+                            <controls:Field Label="Номер диска" Hint="0 — первый диск. Если дисков несколько, укажите нужный."
+                                            IsEnabled="{Binding Settings.CheckDiskIndex}">
                                 <TextBox Style="{StaticResource NumberBox}" Text="{Binding Settings.DiskIndex}" />
                             </controls:Field>
                             <CheckBox Content="Прервать установку, если на диске уже есть разделы" Margin="240,4,0,0"

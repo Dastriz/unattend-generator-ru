@@ -28,6 +28,22 @@ public partial class TweaksPage : UserControl
 
     private void BloatwareSearch_TextChanged(object sender, TextChangedEventArgs e) => ApplyBloatwareFilter();
 
+    private void SelectAllBloatware_Click(object sender, RoutedEventArgs e) => SetBloatwareSelection(true);
+
+    private void DeselectAllBloatware_Click(object sender, RoutedEventArgs e) => SetBloatwareSelection(false);
+
+    private void SetBloatwareSelection(bool selected)
+    {
+        if (DataContext is not MainViewModel viewModel)
+        {
+            return;
+        }
+        foreach (BloatwareModel bloatware in viewModel.Settings.Bloatwares)
+        {
+            bloatware.Selected = selected;
+        }
+    }
+
     private void ApplyBloatwareFilter()
     {
         if (DataContext is not MainViewModel viewModel)

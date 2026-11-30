@@ -26,7 +26,7 @@ public static class ConfigurationFactory
             AppLockerSettings = model.AppLockerMode == "configure"
                 ? new ConfigureAppLockerSettings(model.AppLockerXml)
                 : new SkipAppLockerSettings(),
-            ProcessorArchitectures = [Enum.Parse<ProcessorArchitecture>(model.ProcessorArchitecture)],
+            ProcessorArchitectures = [.. model.Architectures.Where(a => a.Enabled).Select(a => Enum.Parse<ProcessorArchitecture>(a.Id))],
             Components = CreateComponents(model),
             Bloatwares = [.. model.Bloatwares.Where(b => b.Selected).Select(b => catalog.Bloatware(b.Id))],
             ExpressSettings = Enum.Parse<ExpressSettingsMode>(model.ExpressSettings, ignoreCase: true),
@@ -103,16 +103,16 @@ public static class ConfigurationFactory
             return new InteractiveLanguageSettings();
         }
 
-        LocaleAndKeyboard Pair(string keyboardId)
+        LocaleAndKeyboard Pair(string localeId, string keyboardId)
         {
-            return new LocaleAndKeyboard(catalog.Locale(model.UserLocaleId), catalog.Keyboard(keyboardId));
+            return new LocaleAndKeyboard(catalog.Locale(localeId), catalog.Keyboard(keyboardId));
         }
 
         return new UnattendedLanguageSettings(
             catalog.ImageLanguage(model.ImageLanguageId),
-            Pair(model.Keyboard1Id),
-            string.IsNullOrWhiteSpace(model.Keyboard2Id) ? null : Pair(model.Keyboard2Id),
-            string.IsNullOrWhiteSpace(model.Keyboard3Id) ? null : Pair(model.Keyboard3Id),
+            Pair(model.UserLocaleId, model.Keyboard1Id),
+            string.IsNullOrWhiteSpace(model.Keyboard2Id) ? null : Pair(model.UserLocale2Id, model.Keyboard2Id),
+            string.IsNullOrWhiteSpace(model.Keyboard3Id) ? null : Pair(model.UserLocale3Id, model.Keyboard3Id),
             catalog.Geo(model.GeoId)
         );
     }
@@ -317,9 +317,9 @@ public static class ConfigurationFactory
         "fixed" => new FixedTargetDiskSettings(model.DiskIndex),
         "interactive" => new InteractiveTargetDiskSettings(),
         _ => new GeneratedTargetDiskSettings(
-            model.MinSizeGiB,
-            model.MaxSizeGiB,
-            model.DiskIndex,
+            model.CheckDiskSize ? model.MinSizeGiB : null,
+            model.CheckDiskSize ? model.MaxSizeGiB : null,
+            model.CheckDiskIndex ? model.DiskIndex : null,
             model.AssertNoPartitions,
             model.AssertInterfaceType,
             model.AssertMediaType)

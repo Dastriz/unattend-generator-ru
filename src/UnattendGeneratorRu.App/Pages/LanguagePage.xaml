@@ -45,10 +45,22 @@
                                       SelectedValue="{Binding Settings.Keyboard2Id}" />
                         </controls:Field>
 
+                        <controls:Field Label="Язык второй раскладки">
+                            <ComboBox Style="{StaticResource WideBox}" ItemsSource="{Binding Catalog.UserLocales}"
+                                      DisplayMemberPath="Name" SelectedValuePath="Id"
+                                      SelectedValue="{Binding Settings.UserLocale2Id}" />
+                        </controls:Field>
+
                         <controls:Field Label="Третья раскладка">
                             <ComboBox Style="{StaticResource WideBox}" ItemsSource="{Binding KeyboardChoices}"
                                       DisplayMemberPath="Name" SelectedValuePath="Id"
                                       SelectedValue="{Binding Settings.Keyboard3Id}" />
+                        </controls:Field>
+
+                        <controls:Field Label="Язык третьей раскладки">
+                            <ComboBox Style="{StaticResource WideBox}" ItemsSource="{Binding Catalog.UserLocales}"
+                                      DisplayMemberPath="Name" SelectedValuePath="Id"
+                                      SelectedValue="{Binding Settings.UserLocale3Id}" />
                         </controls:Field>
 
                         <controls:Field Label="Географический регион"

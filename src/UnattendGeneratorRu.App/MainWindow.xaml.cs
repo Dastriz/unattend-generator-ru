@@ -88,7 +88,13 @@ public partial class MainWindow : Window
             if (result.Exact)
             {
                 _viewModel.Status = $"Импортировано: {Path.GetFileName(dialog.FileName)}";
-                MessageBox.Show(this, "Все настройки восстановлены из файла.", "Импорт", MessageBoxButton.OK, MessageBoxImage.Information);
+                string message = "Все настройки восстановлены из файла.";
+                if (result.Warnings.Count > 0)
+                {
+                    message += "\n\n" + string.Join("\n", result.Warnings);
+                }
+                MessageBox.Show(this, message, "Импорт", MessageBoxButton.OK,
+                    result.Warnings.Count > 0 ? MessageBoxImage.Warning : MessageBoxImage.Information);
             }
             else
             {

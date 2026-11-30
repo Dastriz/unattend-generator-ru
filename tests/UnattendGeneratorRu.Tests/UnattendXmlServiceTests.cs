@@ -105,6 +105,117 @@ public sealed class UnattendXmlServiceTests
     }
 
     [Fact]
+    public void SiteUrl_RestoresFullConfiguration()
+    {
+        const string url = SiteUrlImporter.UrlPrefix +
+            "LanguageMode=Unattended&UILanguage=ru-RU&Locale=ru-RU&Keyboard=00000419" +
+            "&UseKeyboard2=true&Locale2=en-US&Keyboard2=00000409&GeoLocation=203" +
+            "&PEMode=Generated&WindowsEditionMode=Generic&WindowsEdition=pro" +
+            "&BypassRequirementsCheck=true&ProcessorArchitecture=amd64&ProcessorArchitecture=x86" +
+            "&InstallFromMode=Edition&InstallFromEdition=pro" +
+            "&PartitionMode=Unattended&PartitionLayout=GPT&RecoveryMode=Partition" +
+            "&SystemSize=300&RecoverySize=1000" +
+            "&TargetDiskMode=Generated&TargetDiskNoPartitions=true&TargetDiskInterfaceType=true" +
+            "&TargetDiskMediaType=true&TargetDiskSize=true&TargetDiskMinSize=120&TargetDiskMaxSize=2000" +
+            "&TargetDiskIndex=true&TargetDisk=1" +
+            "&PagingFileMode=Custom&InitPagingFileSize=2048&MaxPagingFileSize=8192" +
+            "&UserAccountMode=Unattended&AccountName0=Admin&AccountDisplayName0=%D0%90%D0%B4%D0%BC%D0%B8%D0%BD" +
+            "&AccountPassword0=secret&AccountGroup0=Administrators&AutoLogonMode=Own&ObscurePasswords=true" +
+            "&ComputerNameMode=Custom&ComputerName=PC-TEST&TimeZoneMode=Explicit&TimeZone=Russian+Standard+Time" +
+            "&WifiMode=Unattended&WifiName=Home&WifiPassword=pass&WifiAuthentication=WPA2PSK" +
+            "&ExpressSettings=DisableAll&LockKeysMode=Configure&NumLockInitial=On" +
+            "&StickyKeysMode=Custom&StickyKeysIndicator=true" +
+            "&ColorMode=Custom&SystemColorTheme=Dark&AppsColorTheme=Light&AccentColor=%231BAaff" +
+            "&AccentColorOnStart=true&AccentColorOnBorders=true&EnableTransparency=true" +
+            "&WallpaperMode=Solid&WallpaperColor=%23101820" +
+            "&DesktopIconsMode=Custom&IconThisPC=true&IconRecycleBin=true" +
+            "&StartFoldersMode=Custom&StartFolderSettings=true" +
+            "&EffectsMode=Custom&ControlAnimations=true&DropShadow=true" +
+            "&Remove3DViewer=true&RemoveBingSearch=true" +
+            "&SystemScript0=Write-Host+hi&SystemScriptType0=Ps1" +
+            "&Component0=Microsoft-Windows-Shell-Setup-specialize&ComponentContent0=%3CRunSynchronous%2F%3E" +
+            "&CoreIsolationMode=Disabled&HideFiles=None&TaskbarSearch=Hide&UnknownSetting=1";
+
+        string xml = $"""
+            <?xml version="1.0" encoding="utf-8"?>
+            <unattend xmlns="urn:schemas-microsoft-com:unattend">
+              <!--{url}-->
+            </unattend>
+            """;
+
+        ImportResult result = _service.Import(xml);
+        SettingsModel model = result.Settings;
+
+        Assert.True(result.Exact);
+        Assert.Contains(result.Warnings, warning => warning.Contains("UnknownSetting"));
+        Assert.Equal("unattended", model.LanguageMode);
+        Assert.Equal("00000409", model.Keyboard2Id);
+        Assert.Equal("en-US", model.UserLocale2Id);
+        Assert.Equal("generate", model.PESettingsMode);
+        Assert.Equal("unattended", model.EditionMode);
+        Assert.Equal("pro", model.EditionId);
+        Assert.True(model.Architectures.First(a => a.Id == "amd64").Enabled);
+        Assert.True(model.Architectures.First(a => a.Id == "x86").Enabled);
+        Assert.False(model.Architectures.First(a => a.Id == "arm64").Enabled);
+        Assert.True(model.CheckDiskSize);
+        Assert.Equal(120, model.MinSizeGiB);
+        Assert.Equal(2000, model.MaxSizeGiB);
+        Assert.True(model.CheckDiskIndex);
+        Assert.Equal(1, model.DiskIndex);
+        Assert.Equal("custom", model.PagingMode);
+        Assert.Equal(2048, model.PagingInitial);
+        Assert.Single(model.Accounts);
+        Assert.Equal("Admin", model.Accounts[0].Name);
+        Assert.Equal("own", model.AutoLogonMode);
+        Assert.Equal("PC-TEST", model.ComputerName);
+        Assert.Equal("parameterized", model.WifiMode);
+        Assert.Equal("disableAll", model.ExpressSettings);
+        Assert.Equal("On", model.NumLockInitial);
+        Assert.True(model.StickyKeys.First(k => k.Id == "Indicator").Enabled);
+        Assert.Equal("custom", model.ColorMode);
+        Assert.Equal("#1BAaff", model.AccentColor);
+        Assert.Equal("Light", model.AppsTheme);
+        Assert.Equal("#101820", model.WallpaperColor);
+        Assert.True(model.DesktopIcons.First(i => i.Id == "ThisPC").Enabled);
+        Assert.False(model.DesktopIcons.First(i => i.Id == "Documents").Enabled);
+        Assert.True(model.StartFolders.First(f => f.Id == "Settings").Enabled);
+        Assert.True(model.Effects.First(e => e.Name == "ControlAnimations").Enabled);
+        Assert.False(model.Effects.First(e => e.Name == "MenuAnimation").Enabled);
+        Assert.True(model.Bloatwares.First(b => b.Id == "Remove3DViewer").Selected);
+        Assert.True(model.Bloatwares.First(b => b.Id == "RemoveBingSearch").Selected);
+        Assert.False(model.Bloatwares.First(b => b.Id == "RemoveTeams").Selected);
+        Assert.Single(model.Scripts);
+        Assert.Equal("System", model.Scripts[0].Phase);
+        Assert.Single(model.Components);
+        Assert.Equal("Microsoft-Windows-Shell-Setup", model.Components[0].Id);
+        Assert.Equal("specialize", model.Components[0].Pass);
+        Assert.True(model.DisableCoreIsolation);
+        Assert.Equal("None", model.HideFiles);
+        Assert.Equal("Hide", model.TaskbarSearch);
+    }
+
+    [Fact]
+    public void SiteUrl_GeneratesXmlFromImportedSettings()
+    {
+        const string url = SiteUrlImporter.UrlPrefix +
+            "LanguageMode=Unattended&UILanguage=ru-RU&Locale=ru-RU&Keyboard=00000419&GeoLocation=203" +
+            "&PEMode=Generated&WindowsEditionMode=Generic&WindowsEdition=pro" +
+            "&InstallFromMode=Edition&InstallFromEdition=pro" +
+            "&PartitionMode=Unattended&PartitionLayout=GPT&RecoveryMode=Partition" +
+            "&TargetDiskMode=Generated&TargetDiskSize=true&TargetDiskMinSize=100&TargetDiskMaxSize=4000" +
+            "&TargetDiskIndex=true&TargetDisk=0&UserAccountMode=Unattended" +
+            "&AccountName0=Admin&AccountGroup0=Administrators&AutoLogonMode=Own";
+
+        string xml = $"<?xml version=\"1.0\"?><unattend><!--{url}--></unattend>";
+        SettingsModel model = _service.Import(xml).Settings;
+
+        string generated = _service.Generate(model);
+        XmlDocument document = new();
+        document.LoadXml(generated);
+        Assert.Contains("UGRU:1:", generated);
+    }
+
+    [Fact]
     public void BrokenXml_ThrowsConfigurationException()
     {
         Assert.Throws<Schneegans.Unattend.ConfigurationException>(() => _service.Import("<unattend"));

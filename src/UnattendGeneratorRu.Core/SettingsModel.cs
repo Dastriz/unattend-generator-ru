@@ -31,6 +31,8 @@ public sealed class SettingsModel : INotifyPropertyChanged
     public string Keyboard1Id { get; set; } = "00000419";
     public string Keyboard2Id { get; set; } = "00000409";
     public string Keyboard3Id { get; set; } = "";
+    public string UserLocale2Id { get; set; } = "en-US";
+    public string UserLocale3Id { get; set; } = "en-US";
     public string GeoId { get; set; } = "203";
 
     // Учётные записи
@@ -82,7 +84,7 @@ public sealed class SettingsModel : INotifyPropertyChanged
     public string AppLockerXml { get; set; } = "";
 
     // Установка
-    public string ProcessorArchitecture { get; set; } = "amd64"; // x86 | amd64 | arm64
+    public ObservableCollection<ArchitectureModel> Architectures { get; set; } = CreateDefaultArchitectures();
     public ObservableCollection<ComponentModel> Components { get; set; } = [];
     public ObservableCollection<BloatwareModel> Bloatwares { get; set; } = [];
     public string ExpressSettings { get; set; } = "disableAll"; // interactive | enableAll | disableAll
@@ -136,6 +138,8 @@ public sealed class SettingsModel : INotifyPropertyChanged
     public int MinSizeGiB { get; set; } = 100;
     public int MaxSizeGiB { get; set; } = 4000;
     public int DiskIndex { get; set; }
+    public bool CheckDiskSize { get; set; } = true;
+    public bool CheckDiskIndex { get; set; } = true;
     public bool AssertNoPartitions { get; set; } = true;
     public bool AssertInterfaceType { get; set; }
     public bool AssertMediaType { get; set; }
@@ -251,6 +255,13 @@ public sealed class SettingsModel : INotifyPropertyChanged
         new("DragFullWindows", true), new("ComboBoxAnimation", true), new("FontSmoothing", true),
         new("ListBoxSmoothScrolling", true), new("DropShadow", true)
     ];
+
+    public static ObservableCollection<ArchitectureModel> CreateDefaultArchitectures() =>
+    [
+        new("amd64", "x64 (amd64)", true),
+        new("x86", "x86 (32 бита)", false),
+        new("arm64", "ARM64", false)
+    ];
 }
 
 public sealed class AccountModel
@@ -301,4 +312,11 @@ public sealed class StickyKeyModel
     public string Id { get; set; } = "";
     public string Name { get; set; } = "";
     public bool Enabled { get; set; }
+}
+
+public sealed class ArchitectureModel(string id, string name, bool enabled)
+{
+    public string Id { get; set; } = id;
+    public string Name { get; set; } = name;
+    public bool Enabled { get; set; } = enabled;
 }

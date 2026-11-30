@@ -13,6 +13,8 @@ public static class SettingsInitializer
             model.Accounts.Add(new AccountModel());
         }
 
+        model.Architectures ??= SettingsModel.CreateDefaultArchitectures();
+
         if (model.Effects.Count == 0)
         {
             model.Effects = SettingsModel.CreateDefaultEffects();
@@ -32,6 +34,19 @@ public static class SettingsInitializer
 
         FillIcons(model.DesktopIcons, catalog.DesktopIcons);
         FillIcons(model.StartFolders, catalog.StartFolders);
+
+        foreach (ArchitectureModel architecture in SettingsModel.CreateDefaultArchitectures())
+        {
+            if (model.Architectures.All(a => a.Id != architecture.Id))
+            {
+                model.Architectures.Add(architecture);
+            }
+        }
+        if (!model.Architectures.Any(a => a.Enabled))
+        {
+            ArchitectureModel fallback = model.Architectures.First(a => a.Id == "amd64");
+            fallback.Enabled = true;
+        }
 
         foreach (var sticky in model.StickyKeys)
         {

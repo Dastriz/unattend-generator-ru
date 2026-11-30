@@ -63,7 +63,31 @@ public sealed class UnattendXmlService(Catalog catalog)
             }
         }
 
+        string? siteUrl = FindSiteUrl(document);
+        if (siteUrl != null)
+        {
+            return SiteUrlImporter.Import(siteUrl, catalog);
+        }
+
         return ImportForeign(document);
+    }
+
+    private static string? FindSiteUrl(XmlDocument document)
+    {
+        if (document.SelectNodes("//comment()") is not { } comments)
+        {
+            return null;
+        }
+
+        foreach (XmlNode node in comments)
+        {
+            string value = node.Value?.Trim() ?? "";
+            if (SiteUrlImporter.IsSiteUrl(value))
+            {
+                return value;
+            }
+        }
+        return null;
     }
 
     private static string? FindMarker(XmlDocument document)
@@ -238,6 +262,7 @@ public sealed class UnattendXmlService(Catalog catalog)
         model.DesktopIcons ??= [];
         model.StartFolders ??= [];
         model.StickyKeys ??= [];
+        model.Architectures ??= SettingsModel.CreateDefaultArchitectures();
         if (model.Accounts.Count == 0)
         {
             model.Accounts.Add(new AccountModel());

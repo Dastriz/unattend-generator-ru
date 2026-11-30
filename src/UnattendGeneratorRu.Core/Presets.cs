@@ -23,9 +23,15 @@ public static class Presets
 
     private static SettingsModel CreateSiteDefault() => new()
     {
-        LanguageMode = "interactive",
+        LanguageMode = "unattended",
+        ImageLanguageId = "en-US",
+        UserLocaleId = "en-US",
+        Keyboard1Id = "00000409",
+        Keyboard2Id = "",
+        Keyboard3Id = "",
+        GeoId = "244",
         AccountMode = "interactiveMs",
-        AutoLogonMode = "none",
+        AutoLogonMode = "own",
         ComputerNameMode = "random",
         TimeZoneMode = "implicit",
         WifiMode = "interactive",
@@ -33,9 +39,10 @@ public static class Presets
         EditionMode = "interactive",
         BypassRequirementsCheck = true,
         UseConfigurationSet = false,
-        TargetDiskMode = "interactive",
-        PartitionMode = "interactive",
-        InstallFromMode = "interactive",
+        TargetDiskMode = "generated",
+        PartitionMode = "unattended",
+        InstallFromMode = "edition",
+        InstallFromEditionId = "pro",
         PagingMode = "automatic",
         ExpressSettings = "disableAll",
         HideFiles = "Hidden",
@@ -48,7 +55,6 @@ public static class Presets
         model.AccountMode = "interactiveLocal";
         model.ComputerNameMode = "prompt";
         model.WifiMode = "skip";
-        model.ProcessorArchitecture = "amd64";
         return model;
     }
 

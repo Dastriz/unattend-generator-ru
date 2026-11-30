@@ -112,7 +112,7 @@ public sealed class Catalog
 
     public DesktopIcon DesktopIcon(string id) => Generator.Lookup<DesktopIcon>(id);
 
-    public StartFolder StartFolder(string id) => Generator.Lookup<StartFolder>(id);
+    public StartFolder StartFolder(string id) => Generator.StartFolders[id];
 
     public string BloatwareName(string id) =>
         Bloatwares.FirstOrDefault(x => x.Id == id)?.Name ?? id;

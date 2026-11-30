@@ -13,6 +13,7 @@ public static class PageShot {
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int Left, Top, Right, Bottom; }
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT rect);
   [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hWnd, IntPtr hdc, uint flags);
+  [DllImport("user32.dll")] public static extern bool ShowWindow(IntPtr hWnd, int nCmdShow);
 }
 "@
 
@@ -21,6 +22,7 @@ if (-not (Test-Path $OutDir)) { New-Item -ItemType Directory -Path $OutDir -Forc
 $process = Start-Process -FilePath $Exe -PassThru
 Start-Sleep -Seconds 4
 $process.Refresh()
+[PageShot]::ShowWindow($process.MainWindowHandle, 9) | Out-Null
 
 $root = [System.Windows.Automation.AutomationElement]::FromHandle($process.MainWindowHandle)
 $listCondition = New-Object System.Windows.Automation.PropertyCondition(

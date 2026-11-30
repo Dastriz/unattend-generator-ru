@@ -158,8 +158,12 @@
                     <TextBlock Text="Встроенные приложения (bloatware)" Style="{StaticResource SectionTitle}" />
                     <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10"
                                Text="Отметьте приложения, которые нужно удалить после установки." />
-                    <TextBox x:Name="BloatwareSearch" Margin="0,0,0,10" TextChanged="BloatwareSearch_TextChanged"
+                    <TextBox x:Name="BloatwareSearch" Margin="0,0,0,8" TextChanged="BloatwareSearch_TextChanged"
                              ToolTip="Поиск по названию" />
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <Button Content="Выбрать все" Style="{StaticResource SmallButton}" Click="SelectAllBloatware_Click" />
+                        <Button Content="Снять все" Style="{StaticResource SmallButton}" Margin="8,0,0,0" Click="DeselectAllBloatware_Click" />
+                    </StackPanel>
                     <ScrollViewer MaxHeight="330" VerticalScrollBarVisibility="Auto">
                         <ItemsControl x:Name="BloatwareList" ItemsSource="{Binding Settings.Bloatwares}">
                             <ItemsControl.ItemsPanel>
