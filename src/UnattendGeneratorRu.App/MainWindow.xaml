@@ -7,6 +7,7 @@
         Background="{DynamicResource BgBrush}"
         Foreground="{DynamicResource TextBrush}"
         FontFamily="Segoe UI"
+        PreviewKeyDown="Window_PreviewKeyDown"
         Icon="Assets/app.ico">
     <Grid>
         <Grid.RowDefinitions>
@@ -33,8 +34,8 @@
                     <ComboBox x:Name="PresetCombo" Width="215" DisplayMemberPath="Name" SelectedValuePath="Id" />
                     <Button Content="Применить" Margin="8,0,0,0" Click="PresetApply_Click" ToolTip="Заменить все настройки выбранным набором" />
                     <Border Width="1" Background="{DynamicResource LineBrush}" Margin="14,4" />
-                    <Button Content="Импорт XML…" Click="Import_Click" />
-                    <Button Content="Сохранить XML…" Margin="8,0,0,0" Click="Export_Click" />
+                    <Button Content="Импорт XML…" Click="Import_Click" ToolTip="Открыть autounattend.xml (Ctrl+O)" />
+                    <Button Content="Сохранить XML…" Margin="8,0,0,0" Click="Export_Click" ToolTip="Сохранить autounattend.xml (Ctrl+S)" />
                     <Button Content="Обновления" Margin="8,0,0,0" Style="{StaticResource PrimaryButton}" Click="Updates_Click" />
                 </StackPanel>
             </Grid>
@@ -59,17 +60,21 @@
                         <TextBox x:Name="SearchBox" Background="#1E2A45" Foreground="White"
                                  BorderBrush="#2C3A58" CaretBrush="White" Padding="9,6" FontSize="12"
                                  TextChanged="Search_TextChanged" KeyDown="Search_KeyDown"
-                                 ToolTip="Поиск по настройкам: UAC, диск, обои, автовход…" />
+                                 ToolTip="Поиск по настройкам (Ctrl+F): UAC, диск, обои, автовход…" />
                         <TextBlock x:Name="SearchPlaceholder" Text="Поиск настроек" Foreground="#9AA7BD"
                                    FontSize="12" Margin="10,0,0,0" VerticalAlignment="Center"
                                    IsHitTestVisible="False" />
                     </Grid>
 
-                    <ListBox x:Name="SearchResults" Grid.Row="1" Background="#1B2740" BorderThickness="0"
-                             Margin="8,0,8,6" MaxHeight="240" Visibility="Collapsed"
-                             ItemContainerStyle="{StaticResource SearchItem}"
-                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                             SelectionChanged="SearchResults_SelectionChanged" />
+                    <StackPanel Grid.Row="1" Margin="8,0,8,6">
+                        <ListBox x:Name="SearchResults" Background="#1B2740" BorderThickness="0"
+                                 MaxHeight="240" Visibility="Collapsed"
+                                 ItemContainerStyle="{StaticResource SearchItem}"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                 SelectionChanged="SearchResults_SelectionChanged" />
+                        <TextBlock x:Name="SearchEmpty" Text="Ничего не найдено" Foreground="#8FA0C4"
+                                   FontSize="12" Margin="8,4,0,4" Visibility="Collapsed" />
+                    </StackPanel>
 
                     <ListBox x:Name="Nav" Grid.Row="2" Style="{StaticResource NavList}" SelectedIndex="0"
                              SelectionChanged="Nav_SelectionChanged" Margin="0,4,0,0">
@@ -103,9 +108,12 @@
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Text="{Binding Status}" Foreground="{DynamicResource MutedBrush}" FontSize="12" VerticalAlignment="Center" />
-                <ProgressBar Grid.Column="1" Width="170" Height="6" IsIndeterminate="True"
+                <Button x:Name="ValidateButton" Grid.Column="1" Content="Проверить" Style="{StaticResource SmallButton}"
+                        Margin="0,0,12,0" Click="Validate_Click" ToolTip="Проверить настройки перед сохранением" />
+                <ProgressBar Grid.Column="2" Width="170" Height="6" IsIndeterminate="True"
                              Visibility="{Binding IsBusy, Converter={StaticResource BoolVis}}" />
             </Grid>
         </Border>

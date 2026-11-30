@@ -3,6 +3,8 @@ using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Threading;
 using Microsoft.Win32;
 using Schneegans.Unattend;
 using UnattendGeneratorRu.App.Pages;
@@ -14,6 +16,7 @@ public partial class MainWindow : Window
 {
     private readonly MainViewModel _viewModel = new();
     private readonly UserControl[] _pages;
+    private readonly DispatcherTimer _validationTimer;
 
     public MainWindow()
     {
@@ -38,12 +41,47 @@ public partial class MainWindow : Window
         ];
         PageHost.Content = _pages[0];
         ThemeButton.Content = ThemeManager.IsDark ? "Светлая тема" : "Тёмная тема";
+
+        WindowPlacement.Restore(this);
+        SourceInitialized += (_, _) => NativeTheme.Apply(this, ThemeManager.IsDark);
+        Closing += (_, _) => WindowPlacement.Save(this);
+
+        _validationTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1.5) };
+        _validationTimer.Tick += (_, _) => RefreshValidationBadge();
+        _validationTimer.Start();
+        RefreshValidationBadge();
     }
 
     private void Theme_Click(object sender, RoutedEventArgs e)
     {
         ThemeManager.Apply(!ThemeManager.IsDark);
         ThemeButton.Content = ThemeManager.IsDark ? "Светлая тема" : "Тёмная тема";
+        NativeTheme.Apply(this, ThemeManager.IsDark);
+    }
+
+    private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (Keyboard.Modifiers != ModifierKeys.Control)
+        {
+            return;
+        }
+
+        switch (e.Key)
+        {
+            case Key.F:
+                SearchBox.Focus();
+                SearchBox.SelectAll();
+                e.Handled = true;
+                break;
+            case Key.S:
+                Export_Click(this, new RoutedEventArgs());
+                e.Handled = true;
+                break;
+            case Key.O:
+                Import_Click(this, new RoutedEventArgs());
+                e.Handled = true;
+                break;
+        }
     }
 
     private void Nav_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -65,11 +103,13 @@ public partial class MainWindow : Window
             IReadOnlyList<SearchEntry> results = _viewModel.Search(SearchBox.Text);
             SearchResults.ItemsSource = results;
             SearchResults.Visibility = results.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            SearchEmpty.Visibility = results.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         }
         else
         {
             SearchResults.ItemsSource = null;
             SearchResults.Visibility = Visibility.Collapsed;
+            SearchEmpty.Visibility = Visibility.Collapsed;
         }
     }
 
@@ -122,6 +162,7 @@ public partial class MainWindow : Window
 
         _viewModel.Replace(Presets.Create(id));
         _viewModel.Status = $"Применён пресет «{name}»";
+        RefreshValidationBadge();
     }
 
     private void Import_Click(object sender, RoutedEventArgs e)
@@ -162,6 +203,8 @@ public partial class MainWindow : Window
                     MessageBoxButton.OK,
                     MessageBoxImage.Warning);
             }
+
+            RefreshValidationBadge();
         }
         catch (Exception exception)
         {
@@ -169,21 +212,56 @@ public partial class MainWindow : Window
         }
     }
 
+    private void Validate_Click(object sender, RoutedEventArgs e)
+    {
+        Keyboard.ClearFocus();
+        if (!ShowValidationIssues())
+        {
+            _viewModel.Status = "Настройки корректны";
+            MessageBox.Show(this, "Настройки можно сохранять.", "Проверка", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+    }
+
+    private bool ShowValidationIssues()
+    {
+        IReadOnlyList<ValidationIssue> issues = SettingsValidator.Validate(_viewModel.Settings, _viewModel.Catalog);
+        if (issues.Count == 0)
+        {
+            return false;
+        }
+
+        Nav.SelectedIndex = issues[0].Page;
+        _viewModel.Status = $"Проверьте настройки: {issues.Count}";
+        MessageBox.Show(
+            this,
+            string.Join("\n\n", issues.Select((issue, index) => $"{index + 1}. {issue.Message}")),
+            "Проверьте настройки",
+            MessageBoxButton.OK,
+            MessageBoxImage.Warning);
+        return true;
+    }
+
+    private void RefreshValidationBadge()
+    {
+        int count = SettingsValidator.Validate(_viewModel.Settings, _viewModel.Catalog).Count;
+        if (count > 0)
+        {
+            ValidateButton.Content = $"Проверить ({count})";
+            ValidateButton.Foreground = new SolidColorBrush(Color.FromRgb(0xC2, 0x41, 0x0C));
+        }
+        else
+        {
+            ValidateButton.Content = "Проверить";
+            ValidateButton.ClearValue(Control.ForegroundProperty);
+        }
+    }
+
     private void Export_Click(object sender, RoutedEventArgs e)
     {
         System.Windows.Input.Keyboard.ClearFocus();
 
-        IReadOnlyList<ValidationIssue> issues = SettingsValidator.Validate(_viewModel.Settings, _viewModel.Catalog);
-        if (issues.Count > 0)
+        if (ShowValidationIssues())
         {
-            Nav.SelectedIndex = issues[0].Page;
-            _viewModel.Status = $"Проверьте настройки: {issues.Count}";
-            MessageBox.Show(
-                this,
-                string.Join("\n\n", issues.Select((issue, index) => $"{index + 1}. {issue.Message}")),
-                "Проверьте настройки",
-                MessageBoxButton.OK,
-                MessageBoxImage.Warning);
             return;
         }
 
