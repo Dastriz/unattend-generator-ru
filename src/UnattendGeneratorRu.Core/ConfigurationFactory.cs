@@ -38,7 +38,9 @@ public static class ConfigurationFactory
                 : new DefaultLockScreenSettings(),
             ColorSettings = CreateColors(model),
             PESettings = CreatePESettings(model, catalog),
-            ActivationKey = string.IsNullOrWhiteSpace(model.ActivationKey) ? null : new ProductKey(model.ActivationKey),
+            ActivationKey = string.IsNullOrWhiteSpace(model.ActivationKey)
+                ? null
+                : new ProductKey(model.ActivationKey.Trim().ToUpperInvariant()),
 
             BypassNetworkCheck = model.BypassNetworkCheck,
             EnableLongPaths = model.EnableLongPaths,
@@ -295,7 +297,7 @@ public static class ConfigurationFactory
     {
         "firmware" => new FirmwareEditionSettings(),
         "unattended" => new UnattendedEditionSettings(catalog.Edition(model.EditionId)),
-        "custom" => new CustomEditionSettings(new ProductKey(model.ProductKey)),
+        "custom" => new CustomEditionSettings(new ProductKey(model.ProductKey.Trim().ToUpperInvariant())),
         _ => new InteractiveEditionSettings()
     };
 

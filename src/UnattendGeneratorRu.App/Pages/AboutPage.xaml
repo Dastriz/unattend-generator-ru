@@ -15,7 +15,7 @@
                             <ColumnDefinition Width="190" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="Версия приложения" Foreground="{StaticResource MutedBrush}" />
+                        <TextBlock Grid.Column="0" Text="Версия приложения" Foreground="{DynamicResource MutedBrush}" />
                         <TextBlock Grid.Column="1" Text="{Binding VersionText}" FontWeight="SemiBold" />
                     </Grid>
                     <Grid Margin="0,0,0,4">
@@ -23,7 +23,7 @@
                             <ColumnDefinition Width="190" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="Встроенная библиотека" Foreground="{StaticResource MutedBrush}" />
+                        <TextBlock Grid.Column="0" Text="Встроенная библиотека" Foreground="{DynamicResource MutedBrush}" />
                         <TextBlock Grid.Column="1"><Run Text="Schneegans, коммит " /><Run Text="{Binding UpstreamCommit, Mode=OneWay}" /></TextBlock>
                     </Grid>
                     <Grid>
@@ -31,7 +31,7 @@
                             <ColumnDefinition Width="190" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="Лицензия" Foreground="{StaticResource MutedBrush}" />
+                        <TextBlock Grid.Column="0" Text="Лицензия" Foreground="{DynamicResource MutedBrush}" />
                         <TextBlock Grid.Column="1" Text="MIT — свободное использование и изменение" />
                     </Grid>
                 </StackPanel>

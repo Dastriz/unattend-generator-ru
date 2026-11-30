@@ -1,6 +1,9 @@
 namespace UnattendGeneratorRu.Core;
 
-public sealed record PresetInfo(string Id, string Name);
+public sealed record PresetInfo(string Id, string Name)
+{
+    public override string ToString() => Name;
+}
 
 /// <summary>Готовые наборы настроек, аналогичные пресетам сайта.</summary>
 public static class Presets

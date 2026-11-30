@@ -30,7 +30,7 @@
                     <ItemsControl ItemsSource="{Binding Settings.Accounts}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate>
-                                <Border Background="#F8FAFD" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
+                                <Border Background="{DynamicResource SubtleBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
                                         CornerRadius="8" Padding="14,12" Margin="0,0,0,10">
                                     <Grid>
                                         <Grid.ColumnDefinitions>

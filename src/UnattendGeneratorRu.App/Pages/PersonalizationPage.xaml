@@ -20,7 +20,7 @@
                                     Visibility="{Binding Settings.WallpaperMode, Converter={StaticResource EqVis}, ConverterParameter=solid}">
                         <StackPanel Orientation="Horizontal">
                             <TextBox Width="140" Text="{Binding Settings.WallpaperColor, UpdateSourceTrigger=PropertyChanged}" />
-                            <Border Width="34" Height="32" CornerRadius="6" Margin="10,0,0,0" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
+                            <Border Width="34" Height="32" CornerRadius="6" Margin="10,0,0,0" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
                                     Background="{Binding Settings.WallpaperColor}" />
                         </StackPanel>
                     </controls:Field>
@@ -73,7 +73,7 @@
                         <controls:Field Label="Акцентный цвет" Hint="Например, #2563EB.">
                             <StackPanel Orientation="Horizontal">
                                 <TextBox Width="140" Text="{Binding Settings.AccentColor, UpdateSourceTrigger=PropertyChanged}" />
-                                <Border Width="34" Height="32" CornerRadius="6" Margin="10,0,0,0" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
+                                <Border Width="34" Height="32" CornerRadius="6" Margin="10,0,0,0" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
                                         Background="{Binding Settings.AccentColor}" />
                             </StackPanel>
                         </controls:Field>

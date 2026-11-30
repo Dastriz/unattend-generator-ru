@@ -2,6 +2,7 @@ using System.IO;
 using System.Text;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using Microsoft.Win32;
 using Schneegans.Unattend;
 using UnattendGeneratorRu.App.Pages;
@@ -36,6 +37,13 @@ public partial class MainWindow : Window
             new AboutPage()
         ];
         PageHost.Content = _pages[0];
+        ThemeButton.Content = ThemeManager.IsDark ? "Светлая тема" : "Тёмная тема";
+    }
+
+    private void Theme_Click(object sender, RoutedEventArgs e)
+    {
+        ThemeManager.Apply(!ThemeManager.IsDark);
+        ThemeButton.Content = ThemeManager.IsDark ? "Светлая тема" : "Тёмная тема";
     }
 
     private void Nav_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -45,6 +53,54 @@ public partial class MainWindow : Window
             return;
         }
         PageHost.Content = _pages[Nav.SelectedIndex];
+    }
+
+    private void Search_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        bool empty = string.IsNullOrWhiteSpace(SearchBox.Text);
+        SearchPlaceholder.Visibility = empty ? Visibility.Visible : Visibility.Collapsed;
+
+        if (!empty && SearchBox.Text.Trim().Length >= 2)
+        {
+            IReadOnlyList<SearchEntry> results = _viewModel.Search(SearchBox.Text);
+            SearchResults.ItemsSource = results;
+            SearchResults.Visibility = results.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        }
+        else
+        {
+            SearchResults.ItemsSource = null;
+            SearchResults.Visibility = Visibility.Collapsed;
+        }
+    }
+
+    private void Search_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter && SearchResults.Items.Count > 0)
+        {
+            SelectSearchEntry((SearchEntry)SearchResults.Items[0]);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Escape)
+        {
+            SearchBox.Clear();
+        }
+    }
+
+    private void SearchResults_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (SearchResults.SelectedItem is SearchEntry entry)
+        {
+            SelectSearchEntry(entry);
+        }
+    }
+
+    private void SelectSearchEntry(SearchEntry entry)
+    {
+        Nav.SelectedIndex = entry.Page;
+        SearchBox.Clear();
+        SearchResults.Visibility = Visibility.Collapsed;
+        _viewModel.Status = $"Найдено: {entry.Title}";
+        Nav.Focus();
     }
 
     private void PresetApply_Click(object sender, RoutedEventArgs e)
@@ -115,6 +171,22 @@ public partial class MainWindow : Window
 
     private void Export_Click(object sender, RoutedEventArgs e)
     {
+        System.Windows.Input.Keyboard.ClearFocus();
+
+        IReadOnlyList<ValidationIssue> issues = SettingsValidator.Validate(_viewModel.Settings, _viewModel.Catalog);
+        if (issues.Count > 0)
+        {
+            Nav.SelectedIndex = issues[0].Page;
+            _viewModel.Status = $"Проверьте настройки: {issues.Count}";
+            MessageBox.Show(
+                this,
+                string.Join("\n\n", issues.Select((issue, index) => $"{index + 1}. {issue.Message}")),
+                "Проверьте настройки",
+                MessageBoxButton.OK,
+                MessageBoxImage.Warning);
+            return;
+        }
+
         SaveFileDialog dialog = new()
         {
             Title = "Сохранить autounattend.xml",
@@ -129,7 +201,6 @@ public partial class MainWindow : Window
 
         try
         {
-            System.Windows.Input.Keyboard.ClearFocus();
             string xml = _viewModel.Xml.Generate(_viewModel.Settings);
             File.WriteAllText(dialog.FileName, xml, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
             _viewModel.Status = $"Сохранено: {Path.GetFileName(dialog.FileName)}";
