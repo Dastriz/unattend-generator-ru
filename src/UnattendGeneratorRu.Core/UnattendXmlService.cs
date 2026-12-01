@@ -115,7 +115,7 @@ public sealed class UnattendXmlService(Catalog catalog)
 
     private ImportResult ImportForeign(XmlDocument document)
     {
-        SettingsModel model = Presets.Create("site");
+        SettingsModel model = Presets.Create("site", catalog);
         List<string> warnings =
         [
             "Файл создан не этим приложением: импортированы только базовые параметры. Остальные настройки сброшены к значениям по умолчанию."

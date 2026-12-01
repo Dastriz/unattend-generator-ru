@@ -10,19 +10,31 @@ public static class Presets
 {
     public static readonly PresetInfo[] All =
     [
-        new("russian11", "Русская Windows 11"),
+        new("author", "Авторский выбор"),
         new("site", "Как на сайте (по умолчанию)"),
         new("oneUser", "Один локальный администратор"),
         new("minimal", "Минимальный вывод")
     ];
 
-    public static SettingsModel Create(string id) => id switch
+    public static SettingsModel Create(string id, Catalog? catalog = null) => id switch
     {
+        "author" => CreateAuthor(catalog ?? new Catalog()),
         "site" => CreateSiteDefault(),
         "minimal" => CreateMinimal(),
         "oneUser" => CreateOneUser(),
         _ => new SettingsModel()
     };
+
+    private static SettingsModel CreateAuthor(Catalog catalog)
+    {
+        SettingsModel model = SiteUrlImporter.Import(EmbeddedScripts.AuthorUrl, catalog).Settings;
+        model.AccentColor = "#232B16";
+        model.WallpaperMode = "script";
+        model.LockScreenMode = "script";
+        model.WallpaperScript = EmbeddedScripts.WallpaperToken;
+        model.LockScreenScript = EmbeddedScripts.LockScreenToken;
+        return model;
+    }
 
     private static SettingsModel CreateSiteDefault() => new()
     {

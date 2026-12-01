@@ -51,7 +51,8 @@ public sealed class SettingsModel : INotifyPropertyChanged
     private string _computerNameMode = "random";
     public string ComputerNameMode { get => _computerNameMode; set => Set(ref _computerNameMode, value); } // random | custom | script | prompt
     public string ComputerName { get; set; } = "DESKTOP";
-    public string ComputerNameScript { get; set; } = "";
+    private string _computerNameScript = "";
+    public string ComputerNameScript { get => _computerNameScript; set => Set(ref _computerNameScript, value); }
     private string _timeZoneMode = "explicit";
     public string TimeZoneMode { get => _timeZoneMode; set => Set(ref _timeZoneMode, value); } // implicit | explicit
     public string TimeZoneId { get; set; } = "Russian Standard Time";
@@ -76,12 +77,14 @@ public sealed class SettingsModel : INotifyPropertyChanged
     public string WifiAuthentication { get; set; } = "WPA2PSK";
     public bool WifiConnectAutomatically { get; set; } = true;
     public bool WifiNonBroadcast { get; set; }
-    public string WifiXml { get; set; } = "";
+    private string _wifiXml = "";
+    public string WifiXml { get => _wifiXml; set => Set(ref _wifiXml, value); }
 
     // AppLocker
     private string _appLockerMode = "skip";
     public string AppLockerMode { get => _appLockerMode; set => Set(ref _appLockerMode, value); } // skip | configure
-    public string AppLockerXml { get; set; } = "";
+    private string _appLockerXml = "";
+    public string AppLockerXml { get => _appLockerXml; set => Set(ref _appLockerXml, value); }
 
     // Установка
     public ObservableCollection<ArchitectureModel> Architectures { get; set; } = CreateDefaultArchitectures();
@@ -106,11 +109,14 @@ public sealed class SettingsModel : INotifyPropertyChanged
     // Оформление
     private string _wallpaperMode = "default";
     public string WallpaperMode { get => _wallpaperMode; set => Set(ref _wallpaperMode, value); } // default | solid | script
-    public string WallpaperColor { get; set; } = "#0078D4";
-    public string WallpaperScript { get; set; } = "";
+    private string _wallpaperColor = "#0078D4";
+    public string WallpaperColor { get => _wallpaperColor; set => Set(ref _wallpaperColor, value); }
+    private string _wallpaperScript = "";
+    public string WallpaperScript { get => _wallpaperScript; set => Set(ref _wallpaperScript, value); }
     private string _lockScreenMode = "default";
     public string LockScreenMode { get => _lockScreenMode; set => Set(ref _lockScreenMode, value); } // default | script
-    public string LockScreenScript { get; set; } = "";
+    private string _lockScreenScript = "";
+    public string LockScreenScript { get => _lockScreenScript; set => Set(ref _lockScreenScript, value); }
     private string _colorMode = "default";
     public string ColorMode { get => _colorMode; set => Set(ref _colorMode, value); } // default | custom
     public string SystemTheme { get; set; } = "Dark";
@@ -118,7 +124,8 @@ public sealed class SettingsModel : INotifyPropertyChanged
     public bool EnableTransparency { get; set; } = true;
     public bool AccentColorOnStart { get; set; }
     public bool AccentColorOnBorders { get; set; }
-    public string AccentColor { get; set; } = "#0078D4";
+    private string _accentColor = "#232B16";
+    public string AccentColor { get => _accentColor; set => Set(ref _accentColor, value); }
 
     // Windows PE
     private string _peSettingsMode = "default";
@@ -130,7 +137,8 @@ public sealed class SettingsModel : INotifyPropertyChanged
     public string ActivationKey { get; set; } = "";
     public bool BypassRequirementsCheck { get; set; } = true;
     public bool UseConfigurationSet { get; set; }
-    public string PEScript { get; set; } = "";
+    private string _peScript = "";
+    public string PEScript { get => _peScript; set => Set(ref _peScript, value); }
 
     // Диск и разделы
     private string _targetDiskMode = "generated";
@@ -143,7 +151,8 @@ public sealed class SettingsModel : INotifyPropertyChanged
     public bool AssertNoPartitions { get; set; } = true;
     public bool AssertInterfaceType { get; set; }
     public bool AssertMediaType { get; set; }
-    public string DiskScript { get; set; } = "";
+    private string _diskScript = "";
+    public string DiskScript { get => _diskScript; set => Set(ref _diskScript, value); }
 
     private string _partitionMode = "unattended";
     public string PartitionMode { get => _partitionMode; set => Set(ref _partitionMode, value); } // interactive | unattended | custom
@@ -151,7 +160,8 @@ public sealed class SettingsModel : INotifyPropertyChanged
     public string RecoveryMode { get; set; } = "Partition"; // None | Partition
     public int SystemSize { get; set; } = 300;
     public int RecoverySize { get; set; } = 1000;
-    public string PartitionScript { get; set; } = "";
+    private string _partitionScript = "";
+    public string PartitionScript { get => _partitionScript; set => Set(ref _partitionScript, value); }
 
     private string _installFromMode = "interactive";
     public string InstallFromMode { get => _installFromMode; set => Set(ref _installFromMode, value); } // interactive | edition | index | name
@@ -232,7 +242,8 @@ public sealed class SettingsModel : INotifyPropertyChanged
     public string StartTilesXml { get; set; } = "";
     private string _taskbarIconsMode = "default";
     public string TaskbarIconsMode { get => _taskbarIconsMode; set => Set(ref _taskbarIconsMode, value); }
-    public string TaskbarIconsXml { get; set; } = "";
+    private string _taskbarIconsXml = "";
+    public string TaskbarIconsXml { get => _taskbarIconsXml; set => Set(ref _taskbarIconsXml, value); }
     private string _effectsMode = "default";
     public string EffectsMode { get => _effectsMode; set => Set(ref _effectsMode, value); } // default | performance | appearance | custom
     public ObservableCollection<EffectModel> Effects { get; set; } = CreateDefaultEffects();
@@ -272,18 +283,52 @@ public sealed class AccountModel
     public string Group { get; set; } = "Administrators";
 }
 
-public sealed class ScriptModel
+public sealed class ScriptModel : INotifyPropertyChanged
 {
+    private string _content = "";
+
     public string Phase { get; set; } = "FirstLogon"; // System | FirstLogon | UserOnce | DefaultUser
     public string Type { get; set; } = "Ps1"; // Cmd | Ps1 | Reg | Vbs
-    public string Content { get; set; } = "";
+
+    public string Content
+    {
+        get => _content;
+        set
+        {
+            if (_content == value)
+            {
+                return;
+            }
+            _content = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Content)));
+        }
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
 }
 
-public sealed class ComponentModel
+public sealed class ComponentModel : INotifyPropertyChanged
 {
+    private string _xml = "";
+
     public string Id { get; set; } = "";
     public string Pass { get; set; } = "specialize";
-    public string Xml { get; set; } = "";
+
+    public string Xml
+    {
+        get => _xml;
+        set
+        {
+            if (_xml == value)
+            {
+                return;
+            }
+            _xml = value;
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Xml)));
+        }
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
 }
 
 public sealed class EffectModel(string name, bool enabled)

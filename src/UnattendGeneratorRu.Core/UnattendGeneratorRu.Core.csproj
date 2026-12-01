@@ -12,4 +12,10 @@
     <ProjectReference Include="..\UnattendGenerator\UnattendGenerator.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\wallpaper.png" />
+    <EmbeddedResource Include="Assets\lockscreen.png" />
+    <EmbeddedResource Include="Assets\author-url.txt" />
+  </ItemGroup>
+
 </Project>

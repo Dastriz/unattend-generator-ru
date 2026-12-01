@@ -34,7 +34,7 @@ public static class ConfigurationFactory
             LockKeySettings = CreateLockKeys(model),
             WallpaperSettings = CreateWallpaper(model),
             LockScreenSettings = model.LockScreenMode == "script"
-                ? new ScriptLockScreenSettings(model.LockScreenScript)
+                ? new ScriptLockScreenSettings(EmbeddedScripts.Expand(model.LockScreenScript))
                 : new DefaultLockScreenSettings(),
             ColorSettings = CreateColors(model),
             PESettings = CreatePESettings(model, catalog),
@@ -236,7 +236,7 @@ public static class ConfigurationFactory
     private static IWallpaperSettings CreateWallpaper(SettingsModel model) => model.WallpaperMode switch
     {
         "solid" => new SolidWallpaperSettings(ParseColor(model.WallpaperColor)),
-        "script" => new ScriptWallpaperSettings(model.WallpaperScript),
+        "script" => new ScriptWallpaperSettings(EmbeddedScripts.Expand(model.WallpaperScript)),
         _ => new DefaultWallpaperSettings()
     };
 

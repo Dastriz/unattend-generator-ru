@@ -162,7 +162,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        _viewModel.Replace(Presets.Create(id));
+        _viewModel.Replace(Presets.Create(id, _viewModel.Catalog));
         _viewModel.Status = $"Применён пресет «{name}»";
         RefreshValidationBadge();
     }

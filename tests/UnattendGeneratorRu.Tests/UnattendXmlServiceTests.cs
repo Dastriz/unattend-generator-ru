@@ -37,7 +37,7 @@ public sealed class UnattendXmlServiceTests
     {
         foreach (PresetInfo preset in Presets.All)
         {
-            string xml = _service.Generate(Prepare(Presets.Create(preset.Id)));
+            string xml = _service.Generate(Prepare(Presets.Create(preset.Id, _catalog)));
             Assert.False(string.IsNullOrWhiteSpace(xml), preset.Name);
             XmlDocument document = new();
             document.LoadXml(xml);
@@ -213,6 +213,29 @@ public sealed class UnattendXmlServiceTests
         XmlDocument document = new();
         document.LoadXml(generated);
         Assert.Contains("UGRU:1:", generated);
+    }
+
+    [Fact]
+    public void EmbeddedScripts_ExpandReplacesTokens()
+    {
+        string expanded = EmbeddedScripts.Expand("before {{UGRU:WALLPAPER}} middle {{UGRU:LOCKSCREEN}} after");
+
+        Assert.DoesNotContain("{{UGRU:", expanded);
+        Assert.Contains("FromBase64String", expanded);
+        Assert.True(expanded.Length > 100_000);
+    }
+
+    [Fact]
+    public void AuthorPreset_UsesEmbeddedImagesAndAccent()
+    {
+        SettingsModel model = Presets.Create("author", _catalog);
+
+        Assert.Equal("#232B16", model.AccentColor);
+        Assert.Equal("script", model.WallpaperMode);
+        Assert.Equal("script", model.LockScreenMode);
+        Assert.Equal(EmbeddedScripts.WallpaperToken, model.WallpaperScript);
+        Assert.Equal(EmbeddedScripts.LockScreenToken, model.LockScreenScript);
+        Assert.Contains(model.Bloatwares, b => b.Selected);
     }
 
     [Fact]

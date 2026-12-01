@@ -118,14 +118,7 @@ public static class Examples
     public const string WallpaperScript = """
         $image = 'C:\Windows\Web\Wallpaper\Windows\img0.jpg'
         if (Test-Path -LiteralPath $image) {
-            Add-Type -TypeDefinition @"
-        using System.Runtime.InteropServices;
-        public static class Wallpaper {
-            [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-            public static extern bool SystemParametersInfo(int action, int param, string value, int flags);
-        }
-        "@
-            [Wallpaper]::SystemParametersInfo(20, 0, $image, 3)
+            [System.IO.File]::ReadAllBytes($image)
         }
         """;
 

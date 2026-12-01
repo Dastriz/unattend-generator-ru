@@ -92,7 +92,14 @@ public sealed class MainViewModel : INotifyPropertyChanged
         KeyboardChoices = [new Choice("", "— нет —"), .. Catalog.Keyboards];
         Updates = new UpdateService();
         Xml = new UnattendXmlService(Catalog);
-        _settings = new SettingsModel();
+        try
+        {
+            _settings = Presets.Create("author", Catalog);
+        }
+        catch (Exception)
+        {
+            _settings = new SettingsModel();
+        }
         SettingsInitializer.Apply(_settings, Catalog);
     }
 
