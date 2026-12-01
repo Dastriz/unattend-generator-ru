@@ -84,4 +84,12 @@ public partial class TweaksPage : UserControl
             viewModel.Settings.Components.Remove(component);
         }
     }
+
+    private void ComponentExample_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: ComponentModel component })
+        {
+            component.Xml = Examples.ComponentXml;
+        }
+    }
 }

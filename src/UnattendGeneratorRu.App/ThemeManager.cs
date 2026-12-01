@@ -51,6 +51,11 @@ public static class ThemeManager
         Set("AccentBrush", dark ? "#4F8CFF" : "#2563EB");
         Set("AccentSoftBrush", dark ? "#1E3358" : "#E8EFFD");
         Set("SidebarBrush", dark ? "#0E1626" : "#16203A");
+        Set("InfoSoftBrush", dark ? "#16263F" : "#EFF6FF");
+        Set("WarningBrush", dark ? "#F0B35B" : "#B45309");
+        Set("WarningSoftBrush", dark ? "#332A1B" : "#FFF7ED");
+        Set("DangerBrush", dark ? "#F87171" : "#B91C1C");
+        Set("DangerSoftBrush", dark ? "#3A1E22" : "#FEF2F2");
 
         SavePreference(dark);
     }

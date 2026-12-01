@@ -40,6 +40,22 @@
                         <CheckBox Content="Включить удалённый рабочий стол" IsChecked="{Binding Settings.EnableRemoteDesktop}" />
                         <CheckBox Content="Пропустить проверку сети при настройке" IsChecked="{Binding Settings.BypassNetworkCheck}" />
                     </UniformGrid>
+
+                    <controls:Note Kind="warning" Title="Проверка сети"
+                                   Text="Включайте, только если у компьютера действительно нет интернета. Всё равно придётся нажать «У меня нет интернета» в мастере. Для локальной учётной записи эта опция не нужна."
+                                   Visibility="{Binding Settings.BypassNetworkCheck, Converter={StaticResource BoolVis}}" />
+                    <controls:Note Kind="warning" Title="Отключение UAC"
+                                   Text="С онлайн-учётной записью Microsoft диалоги Windows Hello PIN могут оказаться скрытыми. Отключайте UAC только для тестовых сред или при разделении администраторских и пользовательских учётных записей."
+                                   Visibility="{Binding Settings.DisableUac, Converter={StaticResource BoolVis}}" />
+                    <controls:Note Title="Windows Update на паузе"
+                                   Text="Создаётся задача PauseWindowsUpdate, которая постоянно продлевает паузу на неделю. Чтобы обновить систему, нажмите «Возобновить обновления» или удалите задачу."
+                                   Visibility="{Binding Settings.DisableWindowsUpdate, Converter={StaticResource BoolVis}}" />
+                    <controls:Note Title="Шифрование устройства"
+                                   Text="Без этого запрета Windows 11 может автоматически включить BitLocker Device Encryption при первой настройке. Ключ восстановления будет привязан к учётной записи Microsoft."
+                                   Visibility="{Binding Settings.PreventDeviceEncryption, Converter={StaticResource BoolVis}}" />
+                    <controls:Note Kind="warning" Title="Автовход после перезагрузки"
+                                   Text="Windows автоматически входит под последним пользователем и блокирует сеанс. Это мало помогает и может вызвать сообщение «Кто-то ещё использует этот компьютер»."
+                                   Visibility="{Binding Settings.DisableAutomaticRestartSignOn, Converter={StaticResource BoolVis}}" />
                 </StackPanel>
             </Border>
 
@@ -62,6 +78,13 @@
                         <CheckBox Content="Скрывать окна PowerShell при запуске" IsChecked="{Binding Settings.HidePowerShellWindows}" />
                         <CheckBox Content="Показывать «Завершить задачу» в меню" IsChecked="{Binding Settings.ShowEndTask}" />
                     </UniformGrid>
+
+                    <controls:Note Kind="warning" Title="Скрытые окна PowerShell"
+                                   Text="Если скрипт использует Read-Host или ждёт ввода, скрытое окно не даст увидеть запрос и установка зависнет. Оставьте окна видимыми при отладке."
+                                   Visibility="{Binding Settings.HidePowerShellWindows, Converter={StaticResource BoolVis}}" />
+                    <controls:Note Kind="warning" Title="Удаление Edge может сломать обновления"
+                                   Text="Разрешение на удаление Microsoft Edge иногда приводит к ошибкам Windows Update. Используйте на свой риск."
+                                   Visibility="{Binding Settings.MakeEdgeUninstallable, Converter={StaticResource BoolVis}}" />
 
                     <controls:Field Label="Кнопка поиска на панели задач">
                         <ComboBox Style="{StaticResource ShortBox}" SelectedValue="{Binding Settings.TaskbarSearch}" SelectedValuePath="Tag">
@@ -158,6 +181,8 @@
                     <TextBlock Text="Встроенные приложения (bloatware)" Style="{StaticResource SectionTitle}" />
                     <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,10"
                                Text="Отметьте приложения, которые нужно удалить после установки." />
+                    <controls:Note Kind="warning" Title="Удалённые приложения сложно вернуть"
+                                   Text="Особенно трудно восстановить приложения Microsoft Store. Отмечайте только то, чем точно не пользуетесь." />
                     <TextBox x:Name="BloatwareSearch" Margin="0,0,0,8" TextChanged="BloatwareSearch_TextChanged"
                              ToolTip="Поиск по названию" />
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
@@ -209,7 +234,10 @@
                                                 <ComboBoxItem Content="auditSystem" Tag="auditSystem" />
                                                 <ComboBoxItem Content="auditUser" Tag="auditUser" />
                                             </ComboBox>
-                                            <Button Grid.Column="2" Content="Удалить" Style="{StaticResource SmallButton}" Click="RemoveComponent_Click" />
+                                            <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                                <Button Content="Пример" Style="{StaticResource SmallButton}" Click="ComponentExample_Click" Margin="0,0,8,0" />
+                                                <Button Content="Удалить" Style="{StaticResource SmallButton}" Click="RemoveComponent_Click" />
+                                            </StackPanel>
                                         </Grid>
                                         <TextBox Style="{StaticResource WideTextBox}" MinHeight="60" Text="{Binding Xml}" />
                                     </StackPanel>

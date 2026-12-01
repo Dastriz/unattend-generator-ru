@@ -109,11 +109,15 @@
                     <ColumnDefinition Width="*" />
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <TextBlock Grid.Column="0" Text="{Binding Status}" Foreground="{DynamicResource MutedBrush}" FontSize="12" VerticalAlignment="Center" />
-                <Button x:Name="ValidateButton" Grid.Column="1" Content="Проверить" Style="{StaticResource SmallButton}"
+                <Button x:Name="OpenFolderButton" Grid.Column="1" Content="Открыть папку" Style="{StaticResource SmallButton}"
+                        Margin="0,0,12,0" Click="OpenFolder_Click" Visibility="Collapsed"
+                        ToolTip="Показать сохранённый файл в проводнике" />
+                <Button x:Name="ValidateButton" Grid.Column="2" Content="Проверить" Style="{StaticResource SmallButton}"
                         Margin="0,0,12,0" Click="Validate_Click" ToolTip="Проверить настройки перед сохранением" />
-                <ProgressBar Grid.Column="2" Width="170" Height="6" IsIndeterminate="True"
+                <ProgressBar Grid.Column="3" Width="170" Height="6" IsIndeterminate="True"
                              Visibility="{Binding IsBusy, Converter={StaticResource BoolVis}}" />
             </Grid>
         </Border>

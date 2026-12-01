@@ -98,6 +98,13 @@
                                     Visibility="{Binding Settings.StartPinsMode, Converter={StaticResource EqVis}, ConverterParameter=custom}">
                         <TextBox Style="{StaticResource WideTextBox}" Text="{Binding Settings.StartPinsJson}" />
                     </controls:Field>
+                    <Button Content="Вставить пример" Style="{StaticResource SmallButton}" HorizontalAlignment="Left"
+                            Margin="240,0,0,10" Click="PinsExample_Click"
+                            Visibility="{Binding Settings.StartPinsMode, Converter={StaticResource EqVis}, ConverterParameter=custom}" />
+
+                    <controls:Note Kind="warning" Title="Плитки удалённых приложений"
+                                   Text="Если в разделе «Оптимизация системы» выбрано удаление встроенных приложений, не оставляйте «Как в Windows по умолчанию»: Windows 11 может вернуть их плитки в «Пуск»."
+                                   Visibility="{Binding Settings.StartPinsMode, Converter={StaticResource EqVis}, ConverterParameter=default}" />
                 </StackPanel>
             </Border>
 
@@ -116,6 +123,9 @@
                                     Visibility="{Binding Settings.StartTilesMode, Converter={StaticResource EqVis}, ConverterParameter=custom}">
                         <TextBox Style="{StaticResource WideTextBox}" Text="{Binding Settings.StartTilesXml}" />
                     </controls:Field>
+                    <Button Content="Вставить пример" Style="{StaticResource SmallButton}" HorizontalAlignment="Left"
+                            Margin="240,0,0,10" Click="TilesExample_Click"
+                            Visibility="{Binding Settings.StartTilesMode, Converter={StaticResource EqVis}, ConverterParameter=custom}" />
 
                     <TextBlock Text="Значки на панели задач" Margin="0,12,0,6" FontWeight="SemiBold" />
                     <RadioButton GroupName="taskicons" Content="По умолчанию" Margin="0,0,0,6"
@@ -128,6 +138,9 @@
                                     Visibility="{Binding Settings.TaskbarIconsMode, Converter={StaticResource EqVis}, ConverterParameter=custom}">
                         <TextBox Style="{StaticResource WideTextBox}" Text="{Binding Settings.TaskbarIconsXml}" />
                     </controls:Field>
+                    <Button Content="Вставить пример" Style="{StaticResource SmallButton}" HorizontalAlignment="Left"
+                            Margin="240,0,0,10" Click="TaskbarExample_Click"
+                            Visibility="{Binding Settings.TaskbarIconsMode, Converter={StaticResource EqVis}, ConverterParameter=custom}" />
                 </StackPanel>
             </Border>
 

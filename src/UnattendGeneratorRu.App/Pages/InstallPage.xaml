@@ -22,6 +22,12 @@
                                     Visibility="{Binding Settings.PESettingsMode, Converter={StaticResource EqVis}, ConverterParameter=script}">
                         <TextBox Style="{StaticResource WideTextBox}" Text="{Binding Settings.PEScript}" />
                     </controls:Field>
+                    <Button Content="Вставить пример" Style="{StaticResource SmallButton}" HorizontalAlignment="Left"
+                            Margin="240,0,0,10" Click="PeExample_Click"
+                            Visibility="{Binding Settings.PESettingsMode, Converter={StaticResource EqVis}, ConverterParameter=script}" />
+                    <controls:Note Title="Окно скрипта Windows PE"
+                                   Text="По умолчанию окно видно — это удобно для отладки и запросов Read-Host. Чтобы скрыть его, запускайте команды с параметром -WindowStyle &quot;Hidden&quot;."
+                                   Visibility="{Binding Settings.PESettingsMode, Converter={StaticResource EqVis}, ConverterParameter=script}" />
                 </StackPanel>
             </Border>
 
@@ -101,6 +107,8 @@
                         <TextBlock Text="Диск для установки" Style="{StaticResource SectionTitle}" />
                         <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,12"
                                    Text="Какой физический диск использовать и как его проверить. Все данные на выбранном диске будут удалены." />
+                        <controls:Note Kind="danger" Title="Все данные будут удалены"
+                                       Text="Скрипт проверяет все физические диски. Если подходит ровно один — он будет очищен и отформатирован. Если подходящих дисков несколько или ни одного, установка остановится, чтобы не потерять данные." />
 
                         <RadioButton GroupName="disk" Content="Найти подходящий автоматически" Margin="0,0,0,6"
                                      IsChecked="{Binding Settings.TargetDiskMode, Converter={StaticResource Eq}, ConverterParameter=generated, Mode=TwoWay}" />
@@ -136,10 +144,16 @@
                                       IsChecked="{Binding Settings.AssertMediaType}" />
                         </StackPanel>
 
-                        <controls:Field Label="Скрипт поиска диска" Hint="Скрипт PowerShell, возвращающий номер диска."
+                        <controls:Field Label="Скрипт поиска диска" Hint="VBScript, который возвращает номер диска через WScript.Echo."
                                         Visibility="{Binding Settings.TargetDiskMode, Converter={StaticResource EqVis}, ConverterParameter=script}">
                             <TextBox Style="{StaticResource WideTextBox}" Text="{Binding Settings.DiskScript}" />
                         </controls:Field>
+                        <Button Content="Вставить пример" Style="{StaticResource SmallButton}" HorizontalAlignment="Left"
+                                Margin="240,0,0,10" Click="DiskScriptExample_Click"
+                                Visibility="{Binding Settings.TargetDiskMode, Converter={StaticResource EqVis}, ConverterParameter=script}" />
+                        <controls:Note Kind="warning" Title="Скрипт должен вернуть номер диска"
+                                       Text="Скрипт выводит индекс подходящего диска через WScript.Echo. Если подходящего диска нет или произошла ошибка, вызовите WScript.Quit 1 — установка остановится и ничего не сотрёт."
+                                       Visibility="{Binding Settings.TargetDiskMode, Converter={StaticResource EqVis}, ConverterParameter=script}" />
                     </StackPanel>
                 </Border>
 
@@ -181,6 +195,9 @@
                                         Visibility="{Binding Settings.PartitionMode, Converter={StaticResource EqVis}, ConverterParameter=custom}">
                             <TextBox Style="{StaticResource WideTextBox}" Text="{Binding Settings.PartitionScript}" />
                         </controls:Field>
+                        <Button Content="Вставить пример" Style="{StaticResource SmallButton}" HorizontalAlignment="Left"
+                                Margin="240,0,0,10" Click="PartitionScriptExample_Click"
+                                Visibility="{Binding Settings.PartitionMode, Converter={StaticResource EqVis}, ConverterParameter=custom}" />
                     </StackPanel>
                 </Border>
 

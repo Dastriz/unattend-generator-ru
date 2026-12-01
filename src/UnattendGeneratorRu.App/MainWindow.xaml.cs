@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Text;
 using System.Windows;
@@ -15,6 +16,7 @@ namespace UnattendGeneratorRu.App;
 public partial class MainWindow : Window
 {
     private readonly MainViewModel _viewModel = new();
+    private string? _lastExportPath;
     private readonly UserControl[] _pages;
     private readonly DispatcherTimer _validationTimer;
 
@@ -281,7 +283,9 @@ public partial class MainWindow : Window
         {
             string xml = _viewModel.Xml.Generate(_viewModel.Settings);
             File.WriteAllText(dialog.FileName, xml, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
-            _viewModel.Status = $"Сохранено: {Path.GetFileName(dialog.FileName)}";
+            _lastExportPath = dialog.FileName;
+            OpenFolderButton.Visibility = Visibility.Visible;
+            _viewModel.Status = $"Сохранено: {dialog.FileName}";
             MessageBox.Show(
                 this,
                 $"Файл сохранён:\n{dialog.FileName}\n\nСкопируйте его в корень установочной флешки.",
@@ -297,6 +301,19 @@ public partial class MainWindow : Window
         {
             MessageBox.Show(this, exception.Message, "Не удалось сохранить", MessageBoxButton.OK, MessageBoxImage.Error);
         }
+    }
+
+    private void OpenFolder_Click(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrEmpty(_lastExportPath) || !File.Exists(_lastExportPath))
+        {
+            return;
+        }
+
+        Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{_lastExportPath}\"")
+        {
+            UseShellExecute = true
+        });
     }
 
     private async void Updates_Click(object sender, RoutedEventArgs e)

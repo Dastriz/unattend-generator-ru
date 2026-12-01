@@ -32,6 +32,9 @@
 - Тёмная тема работает только через `DynamicResource`: `StaticResource`
   замораживает кисть и не обновляется. Кастомный шаблон ComboBox не учитывает
   `DisplayMemberPath`, поэтому элементы списков переопределяют `ToString()`.
+- Примеры для больших полей — в `Examples.cs`; кнопка «Вставить пример» должна
+  иметь тот же `Visibility`, что и поле, иначе висит при скрытом режиме.
+  Плашки `controls:Note` (`info`/`warning`/`danger`) — для предупреждений сайта.
 - Upstream `UnattendGenerator.Lookup<T>` не поддерживает `StartFolder`
   (бросает `NotSupportedException`); папки «Пуска» брать из
   `Generator.StartFolders`.

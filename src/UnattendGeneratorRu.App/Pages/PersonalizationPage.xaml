@@ -29,6 +29,9 @@
                                     Visibility="{Binding Settings.WallpaperMode, Converter={StaticResource EqVis}, ConverterParameter=script}">
                         <TextBox Style="{StaticResource WideTextBox}" Text="{Binding Settings.WallpaperScript}" />
                     </controls:Field>
+                    <Button Content="Вставить пример" Style="{StaticResource SmallButton}" HorizontalAlignment="Left"
+                            Margin="240,0,0,10" Click="WallpaperExample_Click"
+                            Visibility="{Binding Settings.WallpaperMode, Converter={StaticResource EqVis}, ConverterParameter=script}" />
                 </StackPanel>
             </Border>
 
@@ -45,6 +48,9 @@
                                     Visibility="{Binding Settings.LockScreenMode, Converter={StaticResource EqVis}, ConverterParameter=script}">
                         <TextBox Style="{StaticResource WideTextBox}" Text="{Binding Settings.LockScreenScript}" />
                     </controls:Field>
+                    <Button Content="Вставить пример" Style="{StaticResource SmallButton}" HorizontalAlignment="Left"
+                            Margin="240,0,0,10" Click="LockScreenExample_Click"
+                            Visibility="{Binding Settings.LockScreenMode, Converter={StaticResource EqVis}, ConverterParameter=script}" />
                 </StackPanel>
             </Border>
 

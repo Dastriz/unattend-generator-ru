@@ -27,4 +27,12 @@ public partial class ScriptsPage : UserControl
             viewModel.Settings.Scripts.Remove(script);
         }
     }
+
+    private void ScriptExample_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { DataContext: ScriptModel script })
+        {
+            script.Content = Examples.Script(script.Phase, script.Type);
+        }
+    }
 }

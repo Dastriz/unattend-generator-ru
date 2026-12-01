@@ -93,6 +93,9 @@
 
                     <CheckBox Content="Скрыть пароли в файле ответов (Base64)" Margin="0,10,0,0"
                               IsChecked="{Binding Settings.ObscurePasswords}" />
+
+                    <controls:Note Kind="warning" Title="Пароли в файле ответов"
+                                   Text="Base64 — это кодирование, а не шифрование. Любой, у кого есть autounattend.xml, сможет прочитать пароли. Храните файл как секрет." />
                 </StackPanel>
             </Border>
 

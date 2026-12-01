@@ -44,6 +44,12 @@
                                     Visibility="{Binding Settings.WifiMode, Converter={StaticResource EqVis}, ConverterParameter=xml}">
                         <TextBox Style="{StaticResource WideTextBox}" Text="{Binding Settings.WifiXml}" />
                     </controls:Field>
+                    <Button Content="Вставить пример" Style="{StaticResource SmallButton}" HorizontalAlignment="Left"
+                            Margin="240,0,0,10" Click="WifiExample_Click"
+                            Visibility="{Binding Settings.WifiMode, Converter={StaticResource EqVis}, ConverterParameter=xml}" />
+
+                    <controls:Note Title="Если Windows не видит Wi-Fi адаптер"
+                                   Text="Драйверы нужно заранее положить в папку $WinPEDriver$ в корне установочной флешки. Иначе мастер установки не сможет подключиться к сети." />
                 </StackPanel>
             </Border>
 
