@@ -258,8 +258,13 @@ public partial class MainWindow : Window
         }
     }
 
-    private void Export_Click(object sender, RoutedEventArgs e)
+    private async void Export_Click(object sender, RoutedEventArgs e)
     {
+        if (_viewModel.IsBusy)
+        {
+            return;
+        }
+
         System.Windows.Input.Keyboard.ClearFocus();
 
         if (ShowValidationIssues())
@@ -267,28 +272,46 @@ public partial class MainWindow : Window
             return;
         }
 
+        string initialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+        if (!Directory.Exists(initialDirectory))
+        {
+            initialDirectory = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+        }
+
         SaveFileDialog dialog = new()
         {
             Title = "Сохранить autounattend.xml",
             FileName = "autounattend.xml",
             DefaultExt = ".xml",
-            Filter = "Файлы XML (*.xml)|*.xml"
+            Filter = "Файлы XML (*.xml)|*.xml",
+            InitialDirectory = initialDirectory,
+            RestoreDirectory = true,
+            AddExtension = true,
+            OverwritePrompt = true
         };
         if (dialog.ShowDialog(this) != true)
         {
             return;
         }
 
+        string path = dialog.FileName;
+        _viewModel.IsBusy = true;
+        _viewModel.Status = "Сохранение XML…";
         try
         {
-            string xml = _viewModel.Xml.Generate(_viewModel.Settings);
-            File.WriteAllText(dialog.FileName, xml, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
-            _lastExportPath = dialog.FileName;
+            SettingsModel settings = _viewModel.Settings;
+            await Task.Run(() =>
+            {
+                string xml = _viewModel.Xml.Generate(settings);
+                File.WriteAllText(path, xml, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+            });
+
+            _lastExportPath = path;
             OpenFolderButton.Visibility = Visibility.Visible;
-            _viewModel.Status = $"Сохранено: {dialog.FileName}";
+            _viewModel.Status = $"Сохранено: {path}";
             MessageBox.Show(
                 this,
-                $"Файл сохранён:\n{dialog.FileName}\n\nСкопируйте его в корень установочной флешки.",
+                $"Файл сохранён:\n{path}\n\nСкопируйте его в корень установочной флешки.",
                 "Готово",
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
@@ -300,6 +323,10 @@ public partial class MainWindow : Window
         catch (Exception exception)
         {
             MessageBox.Show(this, exception.Message, "Не удалось сохранить", MessageBoxButton.OK, MessageBoxImage.Error);
+        }
+        finally
+        {
+            _viewModel.IsBusy = false;
         }
     }
 
