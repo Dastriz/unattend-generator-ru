@@ -20,7 +20,7 @@ public static class PageShot {
 if (-not (Test-Path $OutDir)) { New-Item -ItemType Directory -Path $OutDir -Force | Out-Null }
 
 $process = Start-Process -FilePath $Exe -PassThru
-Start-Sleep -Seconds 4
+Start-Sleep -Seconds 7
 $process.Refresh()
 [PageShot]::ShowWindow($process.MainWindowHandle, 9) | Out-Null
 
