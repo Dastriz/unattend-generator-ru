@@ -207,3 +207,27 @@ dist\                         опубликованный exe (в Git не вх
 - Библиотека `Schneegans.Unattend` — MIT, © Christoph Schneegans.
   Текст лицензии: `src\UnattendGenerator\LICENSE.txt`.
 - Сторонние уведомления: `THIRD-PARTY-NOTICES.md`.
+
+## Поддержать разработчика · Donations
+
+Если вы считаете проект полезным и хотите поддержать разработку — реквизиты ниже.
+If you find this project useful and wish to support development, use the details below.
+
+### Картой или переводом · Card or transfer
+
+| Способ / Method | Реквизиты / Details |
+|---|---|
+| ЮMoney — карта, СБП | [4100 1196 9994 0503](https://yoomoney.ru/to/4100119699940503) |
+| CloudTips — карта, СБП | [pay.cloudtips.ru/p/0355092c](https://pay.cloudtips.ru/p/0355092c) |
+
+### Криптовалюта · Crypto
+
+| Сеть / Network | Адрес / Address |
+|---|---|
+| USDT (ERC-20), USDC, ETH, BNB | `0x3d52Ce15B7Be734c53fc9526ECbAB8267b63d66E` |
+| USDT (TRC-20), TRON | `TEzAAtn4VhndqEaAyuCM78xh5W2gCjwWEo` |
+| Bitcoin (BTC) | `bc1qhqew3mrvp47uk2vevt5sctp7p2x9m7m5kkchve` |
+| Litecoin (LTC) | `LS83ERpnQTQKyZRr55e5NrqVKXnMquhQsm` |
+
+> Проверяйте адрес и сеть перед переводом: средства, отправленные в чужую сеть, вернуть нельзя.
+> Always check the address and network: funds sent on the wrong network cannot be recovered.
