@@ -35,6 +35,12 @@ public sealed class SettingsModel : INotifyPropertyChanged
     public string UserLocale3Id { get; set; } = "en-US";
     public string GeoId { get; set; } = "203";
 
+    private bool _inputMethodOverrideEnabled;
+    public bool InputMethodOverrideEnabled { get => _inputMethodOverrideEnabled; set => Set(ref _inputMethodOverrideEnabled, value); }
+    public string InputMethodOverrideLocaleId { get; set; } = "ru-RU";
+    public string InputMethodOverrideKeyboardId { get; set; } = "00000419";
+    public string InputSwitchHotkey { get; set; } = "default"; // default | altShift | ctrlShift | disabled | grave
+
     // Учётные записи
     private string _accountMode = "unattended";
     public string AccountMode { get => _accountMode; set => Set(ref _accountMode, value); } // interactiveMs | interactiveLocal | unattended

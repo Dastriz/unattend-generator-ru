@@ -75,6 +75,42 @@
 
             <Border Style="{StaticResource Card}">
                 <StackPanel>
+                    <TextBlock Text="Методы ввода" Style="{StaticResource SectionTitle}" />
+                    <TextBlock Style="{StaticResource Hint}"
+                               Text="Применяется к новым учётным записям. Переопределение задаёт язык и раскладку, которые Windows включает по умолчанию." />
+
+                    <CheckBox Content="Переопределить метод ввода по умолчанию" Margin="0,10,0,8"
+                              IsChecked="{Binding Settings.InputMethodOverrideEnabled}" />
+
+                    <controls:Field Label="Язык ввода"
+                                    IsEnabled="{Binding Settings.InputMethodOverrideEnabled}">
+                        <ComboBox Style="{StaticResource WideBox}" ItemsSource="{Binding Catalog.UserLocales}"
+                                  DisplayMemberPath="Name" SelectedValuePath="Id"
+                                  SelectedValue="{Binding Settings.InputMethodOverrideLocaleId}" />
+                    </controls:Field>
+
+                    <controls:Field Label="Раскладка ввода"
+                                    IsEnabled="{Binding Settings.InputMethodOverrideEnabled}">
+                        <ComboBox Style="{StaticResource WideBox}" ItemsSource="{Binding Catalog.Keyboards}"
+                                  DisplayMemberPath="Name" SelectedValuePath="Id"
+                                  SelectedValue="{Binding Settings.InputMethodOverrideKeyboardId}" />
+                    </controls:Field>
+
+                    <controls:Field Label="Переключение методов ввода"
+                                    Hint="Горячая клавиша смены языка и раскладки.">
+                        <ComboBox Style="{StaticResource WideBox}" SelectedValue="{Binding Settings.InputSwitchHotkey}" SelectedValuePath="Tag">
+                            <ComboBoxItem Content="Не менять" Tag="default" />
+                            <ComboBoxItem Content="Left Alt + Shift" Tag="altShift" />
+                            <ComboBoxItem Content="Ctrl + Shift" Tag="ctrlShift" />
+                            <ComboBoxItem Content="Отключить переключение" Tag="disabled" />
+                            <ComboBoxItem Content="Клавиша ` (grave)" Tag="grave" />
+                        </ComboBox>
+                    </controls:Field>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
                     <TextBlock Text="Совет" Style="{StaticResource SectionTitle}" />
                     <TextBlock Style="{StaticResource Hint}"
                                Text="Если не уверены — выберите «Спросить в мастере установки»: тогда Windows задаст вопросы как обычно, а остальные разделы продолжат работать." />

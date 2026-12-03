@@ -239,6 +239,32 @@ public sealed class UnattendXmlServiceTests
     }
 
     [Fact]
+    public void InputMethodSettings_GenerateDefaultUserRegistryScripts()
+    {
+        SettingsModel model = Prepare();
+        model.InputMethodOverrideEnabled = true;
+        model.InputMethodOverrideLocaleId = "ru-RU";
+        model.InputMethodOverrideKeyboardId = "00000419";
+        model.InputSwitchHotkey = "ctrlShift";
+
+        string xml = _service.Generate(model);
+
+        Assert.Contains("InputMethodOverride", xml);
+        Assert.Contains("0419:00000419", xml);
+        Assert.Contains("Keyboard Layout\\Toggle", xml);
+        Assert.Contains("/d \"2\"", xml);
+    }
+
+    [Fact]
+    public void InputMethodSettings_AreAbsentByDefault()
+    {
+        string xml = _service.Generate(Prepare());
+
+        Assert.DoesNotContain("InputMethodOverride", xml);
+        Assert.DoesNotContain("Keyboard Layout\\Toggle", xml);
+    }
+
+    [Fact]
     public void BrokenXml_ThrowsConfigurationException()
     {
         Assert.Throws<Schneegans.Unattend.ConfigurationException>(() => _service.Import("<unattend"));

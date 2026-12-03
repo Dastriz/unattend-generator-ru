@@ -30,7 +30,7 @@ public static class ConfigurationFactory
             Components = CreateComponents(model),
             Bloatwares = [.. model.Bloatwares.Where(b => b.Selected).Select(b => catalog.Bloatware(b.Id))],
             ExpressSettings = Enum.Parse<ExpressSettingsMode>(model.ExpressSettings, ignoreCase: true),
-            ScriptSettings = CreateScripts(model),
+            ScriptSettings = CreateScripts(model, catalog),
             LockKeySettings = CreateLockKeys(model),
             WallpaperSettings = CreateWallpaper(model),
             LockScreenSettings = model.LockScreenMode == "script"
@@ -208,12 +208,41 @@ public static class ConfigurationFactory
         return builder.ToImmutable();
     }
 
-    private static ScriptSettings CreateScripts(SettingsModel model)
+    private static ScriptSettings CreateScripts(SettingsModel model, Catalog catalog)
     {
-        var scripts = model.Scripts
+        List<Script> scripts = [.. CreateInputMethodScripts(model, catalog)];
+        scripts.AddRange(model.Scripts
             .Where(s => !string.IsNullOrWhiteSpace(s.Content))
-            .Select(s => new Script(s.Content, Enum.Parse<ScriptPhase>(s.Phase, ignoreCase: true), Enum.Parse<ScriptType>(s.Type, ignoreCase: true)));
+            .Select(s => new Script(s.Content, Enum.Parse<ScriptPhase>(s.Phase, ignoreCase: true), Enum.Parse<ScriptType>(s.Type, ignoreCase: true))));
         return new ScriptSettings(scripts, model.RestartExplorer);
+    }
+
+    private static IEnumerable<Script> CreateInputMethodScripts(SettingsModel model, Catalog catalog)
+    {
+        if (model.InputMethodOverrideEnabled)
+        {
+            string tip = $"{catalog.Locale(model.InputMethodOverrideLocaleId).LCID}:{model.InputMethodOverrideKeyboardId}";
+            yield return new Script(
+                $"""reg.exe add "HKU\DefaultUser\Control Panel\International\User Profile" /v InputMethodOverride /t REG_SZ /d "{tip}" /f""",
+                ScriptPhase.DefaultUser,
+                ScriptType.Cmd);
+        }
+
+        string? hotkey = model.InputSwitchHotkey switch
+        {
+            "altShift" => "1",
+            "ctrlShift" => "2",
+            "disabled" => "3",
+            "grave" => "4",
+            _ => null
+        };
+        if (hotkey != null)
+        {
+            yield return new Script(
+                $"""reg.exe add "HKU\DefaultUser\Keyboard Layout\Toggle" /v Hotkey /t REG_SZ /d "{hotkey}" /f""",
+                ScriptPhase.DefaultUser,
+                ScriptType.Cmd);
+        }
     }
 
     private static ILockKeySettings CreateLockKeys(SettingsModel model)
